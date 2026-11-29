@@ -167,10 +167,10 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
   <p id="modeDesc" style="opacity:.75;font-size:13px;margin:4px 0 8px"></p>
   <div id="genBox">
   <h3>你的武將 <span style="font-size:12px;opacity:.7">（快速模式限定）</span></h3>
-  <div class="row diff" id="genPick"><button data-g="">不帶</button><button data-g="vanguard">先鋒將</button><button data-g="archer">弓將</button><button data-g="marshal">統帥</button><button data-g="ambusher">伏將</button></div>
+  <div class="row diff" id="genPick"><button data-g="">不帶</button><button data-g="vanguard">先鋒將</button><button data-g="archer">弓將</button><button data-g="premarshal">統帥</button><button data-g="lateamb">伏將</button><button data-g="reinforce">援軍將</button><button data-g="seize">破城將</button></div>
   <p class="gdesc" id="genDesc"></p>
   <h3>電腦的武將</h3>
-  <div class="row diff" id="oppPick"><button data-g="random">隨機</button><button data-g="">不帶</button><button data-g="vanguard">先鋒</button><button data-g="archer">弓將</button><button data-g="marshal">統帥</button><button data-g="ambusher">伏將</button></div>
+  <div class="row diff" id="oppPick"><button data-g="random">隨機</button><button data-g="">不帶</button><button data-g="vanguard">先鋒</button><button data-g="archer">弓將</button><button data-g="premarshal">統帥</button><button data-g="lateamb">伏將</button><button data-g="reinforce">援軍</button><button data-g="seize">破城</button></div>
   </div>
   <h3>難度</h3>
   <div class="row diff" id="diff"><button data-d="easy">簡單</button><button data-d="normal" class="on">普通</button><button data-d="hard">困難</button></div>
@@ -236,15 +236,30 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
   // ===== 武將（快速 12 張模式） =====
   const MORALE_CAP = 5;
   const GENERALS = {
-    vanguard: { name: '先鋒將', type: '突入', timing: '亮牌後', cost: 4, power: 4,
-      text: '亮牌後、結算前：主將加入一處戰場，戰力 4（無兵種，不吃地形效果）。結算後進棄牌堆，洗牌後抽到才回到你面前（抽到時再補抽一張）。' },
+    vanguard: { name: '先鋒將', type: '突入', timing: '亮牌前', cost: 4, power: 3,
+      text: '雙方都 pass 後、亮牌前：主將加入一處戰場，戰力 3（無兵種，不吃地形效果）。結算後進棄牌堆，洗牌後抽到才回到你面前（抽到時再補抽一張）。' },
     archer: { name: '弓將', type: '射擊', timing: '亮牌前', cost: 2, range: 2,
       text: '雙方都 pass 後、亮牌前：指定對手一張蓋牌翻開，戰力 2 以下就撤退（進棄牌堆）；沒射中的那張維持翻開。' },
     marshal: { name: '統帥', type: '號令', timing: '佈署前', cost: 3,
       text: '回合開始、佈署前宣告：本回合你每張出戰的兵 +1（含就位的伏兵）。' },
+    reinforce: { name: '援軍將', type: '增援', timing: '亮牌後', cost: 2,
+      text: '亮牌後、結算前：從手牌派 1 張兵，正面朝上加入你佔領的一處戰場。' },
+    siege: { name: '破城將', type: '號令', timing: '佈署前', cost: 4,
+      text: '回合開始、佈署前宣告：本回合你在敵佔戰場（回合開始時對手佔領）的兵，每張 +2。' },
+    seize: { name: '破城將', type: '奪城', timing: '佈署前', cost: 3,
+      text: '回合開始、佈署前宣告：本回合你擊潰的敵佔戰場，直接轉成你佔領。' },
+    preseize: { name: '破城將', type: '奪城', timing: '亮牌前', cost: 4,
+      text: '雙方都 pass 後、亮牌前：本回合你擊潰的敵佔戰場，直接轉成你佔領。' },
+    presiege: { name: '破城將', type: '號令', timing: '亮牌前', cost: 3,
+      text: '雙方都 pass 後、亮牌前：本回合你在敵佔戰場的兵每張 +2。' },
+    premarshal: { name: '統帥', type: '號令', timing: '亮牌前', cost: 3,
+      text: '雙方都 pass 後、亮牌前：本回合你每張出戰的兵 +1。' },
+    lateamb: { name: '伏將', type: '伏兵', timing: '亮牌前', cost: 1,
+      text: '雙方都 pass 後、亮牌前：從手牌再埋 1 張伏兵（不算出牌數；場上最多 2 張未就位的伏兵）。' },
     ambusher: { name: '伏將', type: '伏兵', timing: '佈署中', cost: 1,
       text: '佈署中：本回合可以多埋 1 張伏兵（場上最多 2 張未就位的伏兵）。埋第 2 張時付 1 士氣。' }
   };
+  const FINAL = ['vanguard', 'archer', 'premarshal', 'lateamb', 'reinforce', 'seize'];   // 正式 6 位武將
   let CUR = null;                       // 目前對局（power 讀取號令狀態用）
   function use(g) { CUR = g; }
   const hasGen = (g, p, k) => !!(g && g.gen && g.gen[p] === k);
@@ -309,6 +324,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
     }
     for (const c of cards) if (c.gp) { p += c.gp; det.push(`${c.gname || '主將'} ${c.gp}`); }
     if (CUR && CUR.cmd && CUR.cmd[me]) { p += cards.length; det.push(`號令 +${cards.length}`); }
+    if (CUR && CUR.siege && CUR.siege[me] && occMe === -1) { p += 2 * cards.length; det.push(`破城 +${2 * cards.length}`); }
     { const hm = occMe !== -1 ? cards.filter(c => c.v === 1).length : 0; if (hm) det.push(`HOME GROUND 民兵=2 ×${hm}`); }
     p = Math.max(0, p);
     return withDetail ? { p, det } : p;
@@ -320,8 +336,8 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
     let now = owner;
     if (RULES.flip) { if (p0 - p1 >= 2) now = 0; else if (p1 - p0 >= 2) now = 1; return { now, p0, p1 }; }
     if (owner === -1) { if (p0 - p1 >= 2) now = 0; else if (p1 - p0 >= 2) now = 1; }
-    else if (owner === 0) { if (p1 - p0 >= 2) now = -1; }
-    else { if (p0 - p1 >= 2) now = -1; }
+    else if (owner === 0) { if (p1 - p0 >= 2) now = (CUR && CUR.seize && CUR.seize[1]) ? 1 : -1; }
+    else { if (p0 - p1 >= 2) now = (CUR && CUR.seize && CUR.seize[0]) ? 0 : -1; }
     return { now, p0, p1 };
   }
   function winnerOf(prev, now) {
@@ -359,7 +375,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
     if (opts.gens && (opts.gens[0] || opts.gens[1])) {
       g.gen = [opts.gens[0] || null, opts.gens[1] || null];
       g.mor = [0, 0]; g.mor[g.first] += 1;
-      g.genReady = [true, true]; g.cmd = [false, false]; g.queue = []; g.events = [];
+      g.genReady = [true, true]; g.cmd = [false, false]; g.siege = [false, false]; g.seize = [false, false]; g.queue = []; g.events = [];
     }
     return g;
   }
@@ -385,35 +401,57 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
     if (g.passed[g.turn]) g.turn = 1 - g.turn;
     g.shown = {};
     if (g.gen) {
-      g.cmd = [false, false];
-      g.queue = [g.first, 1 - g.first].filter(p => hasGen(g, p, 'marshal') && g.mor[p] >= GENERALS.marshal.cost && g.hand[p].length);
+      g.cmd = [false, false]; g.siege = [false, false]; g.seize = [false, false];
+      g.queue = [g.first, 1 - g.first].filter(p => canCmd(g, p));
       if (g.queue.length) g.phase = 'command';
     }
   }
   // ---- 武將戰術 ----
-  function nextGenPhase(g) {        // 雙方都 pass 之後：射擊 → 突入 → 亮牌
-    if (g.gen) {
-      if (g.phase === 'deploy') {
-        g.queue = [g.first, 1 - g.first].filter(p => hasGen(g, p, 'archer') && g.mor[p] >= GENERALS.archer.cost && shootTargets(g, p).length);
-        if (g.queue.length) { g.phase = 'shoot'; return; }
-      }
-      if (g.phase === 'deploy' || g.phase === 'shoot') {
-        g.queue = [g.first, 1 - g.first].filter(p => hasGen(g, p, 'vanguard') && g.genReady[p] && g.mor[p] >= GENERALS.vanguard.cost);
-        if (g.queue.length) { g.phase = 'charge'; return; }
-      }
-    }
+  const canCmd = (g, p) => g.hand[p].length > 0 && ((hasGen(g, p, 'marshal') && g.mor[p] >= GENERALS.marshal.cost)
+    || (hasGen(g, p, 'siege') && g.mor[p] >= GENERALS.siege.cost && g.ownerAtStart.includes(1 - p))
+    || (hasGen(g, p, 'seize') && g.mor[p] >= GENERALS.seize.cost && g.ownerAtStart.includes(1 - p)));
+  const canPost = (g, p) => hasGen(g, p, 'reinforce') && g.mor[p] >= GENERALS.reinforce.cost && g.hand[p].length > 0 && (GENERALS.reinforce.any || g.ownerAtStart.includes(p));
+  function toReveal(g) {
+    g.queue = g.gen ? [g.first, 1 - g.first].filter(p => canPost(g, p)) : [];
+    if (g.queue.length) { g.phase = 'reinforce'; return; }
     g.phase = 'reveal'; g.turn = -1;
+  }
+  // 亮牌前：先手方先決定（射擊或突入），再換後手方
+  const canPre = (g, p) => (hasGen(g, p, 'archer') && g.mor[p] >= GENERALS.archer.cost && shootTargets(g, p).length > 0)
+    || (hasGen(g, p, 'vanguard') && g.genReady[p] && g.mor[p] >= GENERALS.vanguard.cost)
+    || (hasGen(g, p, 'premarshal') && g.mor[p] >= GENERALS.premarshal.cost)
+    || (hasGen(g, p, 'presiege') && g.mor[p] >= GENERALS.presiege.cost && g.ownerAtStart.includes(1 - p))
+    || (hasGen(g, p, 'preseize') && g.mor[p] >= GENERALS.preseize.cost && g.ownerAtStart.includes(1 - p))
+    || (hasGen(g, p, 'lateamb') && g.mor[p] >= GENERALS.lateamb.cost && g.hand[p].length > 0 && !(g.pend[p] && g.pend2[p]));
+  const prePhase = (g, p) => hasGen(g, p, 'archer') ? 'shoot' : hasGen(g, p, 'lateamb') ? 'lateamb' : (hasGen(g, p, 'premarshal') || hasGen(g, p, 'presiege') || hasGen(g, p, 'preseize')) ? 'precmd' : 'charge';
+  function nextGenPhase(g) {
+    if (g.gen && g.phase === 'deploy') {
+      g.queue = [g.first, 1 - g.first].filter(p => canPre(g, p));
+      if (g.queue.length) { g.phase = prePhase(g, g.queue[0]); return; }
+    }
+    toReveal(g);
   }
   function popQueue(g) {
     g.queue.shift();
-    if (g.phase === 'shoot') g.queue = g.queue.filter(p => shootTargets(g, p).length);
+    if (g.phase === 'shoot' || g.phase === 'charge' || g.phase === 'lateamb' || g.phase === 'precmd') {
+      g.queue = g.queue.filter(p => canPre(g, p));
+      if (g.queue.length) { g.phase = prePhase(g, g.queue[0]); return; }
+      toReveal(g); return;
+    }
+    if (g.phase === 'reinforce') {
+      g.queue = g.queue.filter(p => canPost(g, p));
+      if (!g.queue.length) { g.phase = 'reveal'; g.turn = -1; }
+      return;
+    }
     if (g.queue.length) return;
     if (g.phase === 'command') { g.phase = 'deploy'; g.turn = g.first; if (g.passed[g.turn]) g.turn = 1 - g.turn; }
     else nextGenPhase(g);
   }
   function actCommand(g, p, yes) {
     if (g.phase !== 'command' || g.queue[0] !== p) throw new Error('illegal command');
-    if (yes) { g.mor[p] -= GENERALS.marshal.cost; g.cmd[p] = true; log(g, `${p === 0 ? '你' : '電腦'}的統帥發動號令：本回合每張兵 +1`); g.events.push({ p, gen: 'marshal', title: '號令', text: '本回合全軍每張兵 +1' }); }
+    if (yes && hasGen(g, p, 'marshal')) { g.mor[p] -= GENERALS.marshal.cost; g.cmd[p] = true; log(g, `${p === 0 ? '你' : '電腦'}的統帥發動號令：本回合每張兵 +1`); g.events.push({ p, gen: 'marshal', title: '號令', text: '本回合全軍每張兵 +1' }); }
+    if (yes && hasGen(g, p, 'seize')) { g.mor[p] -= GENERALS.seize.cost; g.seize[p] = true; log(g, `${p === 0 ? '你' : '電腦'}的破城將宣告奪城：本回合擊潰的敵佔戰場直接轉成己方佔領`); g.events.push({ p, gen: 'seize', title: '奪城', text: '本回合擊潰的敵佔戰場直接奪下' }); }
+    if (yes && hasGen(g, p, 'siege')) { g.mor[p] -= GENERALS.siege.cost; g.siege[p] = true; log(g, `${p === 0 ? '你' : '電腦'}的破城將發動號令：本回合攻打敵佔戰場每張兵 +2`); g.events.push({ p, gen: 'siege', title: '破城', text: '本回合在敵佔戰場的兵每張 +2' }); }
     popQueue(g);
   }
   function shootTargets(g, p) {
@@ -447,9 +485,72 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
     }
     popQueue(g);
   }
+  function actReinforce(g, p, cardId, f) {
+    if (g.phase !== 'reinforce' || g.queue[0] !== p) throw new Error('illegal reinforce');
+    if (cardId != null) {
+      if (!GENERALS.reinforce.any && g.ownerAtStart[f] !== p) throw new Error('只能增援你佔領的戰場');
+      const card = takeCard(g, p, cardId);
+      g.placed[p][f].push({ card, amb: false }); g.shown[card.id] = true;
+      g.mor[p] -= GENERALS.reinforce.cost;
+      log(g, `${p === 0 ? '你' : '電腦'}的援軍將：${UNIT[card.v]}（${card.v}）增援${FIELD_NAME[f]}`);
+      g.events.push({ p, gen: 'reinforce', title: '增援', text: `${UNIT[card.v]}（${card.v}）加入${FIELD_NAME[f]}` });
+    }
+    popQueue(g);
+  }
+  function aiReinforce(g, p) {
+    use(g);
+    const base = fieldScore(g, p); let best = null, bs = base + 0.5;
+    for (let f = 0; f < 3; f++) { if (!GENERALS.reinforce.any && g.ownerAtStart[f] !== p) continue;
+      for (const c of g.hand[p].slice().sort((a, b) => a.v - b.v)) { const v = fieldScore(g, p, { f, card: { v: c.v } }); if (v > bs) { bs = v; best = { f, id: c.id }; } } }
+    return best;
+  }
+  function actPreCommand(g, p, yes) {
+    if (g.phase !== 'precmd' || g.queue[0] !== p) throw new Error('illegal precmd');
+    if (yes && hasGen(g, p, 'preseize')) { g.mor[p] -= GENERALS.preseize.cost; g.seize[p] = true; log(g, `${p === 0 ? '你' : '電腦'}的破城將宣告奪城`); g.events.push({ p, gen: 'preseize', title: '奪城', text: '本回合擊潰的敵佔戰場直接奪下' }); }
+    else if (yes && hasGen(g, p, 'presiege')) { g.mor[p] -= GENERALS.presiege.cost; g.siege[p] = true; log(g, `${p === 0 ? '你' : '電腦'}的破城將發動：本回合敵佔戰場每張兵 +2`); g.events.push({ p, gen: 'presiege', title: '破城', text: '本回合在敵佔戰場的兵每張 +2' }); }
+    else if (yes) { g.mor[p] -= GENERALS.premarshal.cost; g.cmd[p] = true; g.premUsed = g.premUsed || [0, 0]; g.premUsed[p] = 1;
+      log(g, `${p === 0 ? '你' : '電腦'}的統帥發動號令：本回合每張兵 +1`); g.events.push({ p, gen: 'premarshal', title: '號令', text: '本回合全軍每張兵 +1' }); }
+    g.cmdDone = g.cmdDone || [0, 0]; g.cmdDone[p] = 1;
+    popQueue(g);
+  }
+  function aiPreCommand(g, p) {
+    const o = 1 - p, pool = unknownPool(g, p), S = 40; let a = 0, b = 0;
+    for (let k = 0; k < S; k++) {
+      const opp = [0, 1, 2].map(f => g.placed[o][f].map(x => (x.card.isGen || g.shown[x.card.id]) ? { v: x.card.v, amb: x.amb, gp: x.card.gp } : { v: pool[Math.floor(g.rnd() * pool.length)], amb: x.amb }));
+      for (const on of [false, true]) {
+        if (hasGen(g, p, 'preseize')) g.seize[p] = on; else if (hasGen(g, p, 'presiege')) g.siege[p] = on; else g.cmd[p] = on; use(g); const now = [];
+        for (let f = 0; f < 3; f++) { const mine = g.placed[p][f].map(x => ({ v: x.card.v, amb: x.amb, gp: x.card.gp }));
+          now.push(resolveField(f, p === 0 ? mine : opp[f], p === 0 ? opp[f] : mine, g.ownerAtStart[f]).now); }
+        const w = winnerOf(g.ownerAtStart, now); const sc = now.filter(x => x === p).length - now.filter(x => x === o).length + (w === p ? 20 : w === o ? -20 : 0);
+        if (on) b += sc; else a += sc;
+      }
+    }
+    g.cmd[p] = false; g.siege[p] = false; g.seize[p] = false;
+    return b > a + 0.3 * S;
+  }
+  function actLateAmbush(g, p, cardId, f) {
+    if (g.phase !== 'lateamb' || g.queue[0] !== p) throw new Error('illegal late ambush');
+    if (cardId != null) {
+      const card = takeCard(g, p, cardId);
+      if (g.pend[p]) g.pend2[p] = { card, f }; else g.pend[p] = { card, f };
+      g.mor[p] -= GENERALS.lateamb.cost;
+      log(g, `${p === 0 ? '你' : '電腦'}的伏將：在${FIELD_NAME[f]}多埋 1 張伏兵`);
+      g.events.push({ p, gen: 'lateamb', title: '伏兵', text: `在${FIELD_NAME[f]}多埋 1 張伏兵` });
+    }
+    popQueue(g);
+  }
+  function aiLateAmbush(g, p) {
+    const h = g.hand[p]; if (h.length < 2) return null;
+    const o = 1 - p, opp = [0, 1, 2].filter(f => g.owner[f] === o || g.ownerAtStart[f] === o);
+    const pick = (f) => { const pref = f === 0 ? h.filter(c => c.v <= 3) : f === 1 ? h.filter(c => c.v === 4 || c.v === 2) : h.filter(c => c.v === 3 || c.v === 5);
+      const pool = (pref.length ? pref : h).slice().sort((a, b) => b.v - a.v); return pool[0]; };
+    if (opp.length) { const f = opp.includes(2) ? 2 : opp[0]; return { id: pick(f).id, f }; }
+    if (g.ownerAtStart[0] !== p) return { id: pick(0).id, f: 0 };
+    return null;
+  }
   function canAmbush2(g, p) { return hasGen(g, p, 'ambusher') && !g.pend2[p] && g.mor[p] >= GENERALS.ambusher.cost; }
   // AI：武將決策
-  function aiCommand(g, p) { return g.hand[p].length >= 3; }
+  function aiCommand(g, p) { return g.hand[p].length >= 3 && (!(hasGen(g, p, 'siege') || hasGen(g, p, 'seize')) || g.ownerAtStart.filter(o => o === 1 - p).length >= 1); }
   function aiShoot(g, p) {
     const t = shootTargets(g, p); if (!t.length) return null;
     const w = x => (g.placed[p][x.f].length || g.ownerAtStart[x.f] === p ? 2 : 1) + g.rnd() * 0.5;
@@ -459,7 +560,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
     const now = [];
     for (let f = 0; f < 3; f++) {
       const cs = [0, 1].map(q => g.placed[q][f].map(x => ({ v: x.card.v, amb: x.amb, gp: x.card.gp })));
-      if (extra && extra.f === f) cs[p].push({ v: 0, gp: extra.gp });
+      if (extra && extra.f === f) cs[p].push(extra.card || { v: 0, gp: extra.gp });
       now.push(resolveField(f, cs[0], cs[1], g.ownerAtStart[f]).now);
     }
     const w = winnerOf(g.ownerAtStart, now);
@@ -467,9 +568,22 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
   }
   function aiCharge(g, p) {
     use(g);
-    const base = fieldScore(g, p); let best = null, bs = base;
-    for (let f = 0; f < 3; f++) { const v = fieldScore(g, p, { f, gp: GENERALS.vanguard.power }); if (v > bs + 0.5) { bs = v; best = f; } }
-    return best;
+    const o = 1 - p, pool = unknownPool(g, p), S = 40, gp = GENERALS.vanguard.power;
+    const opts = [null, 0, 1, 2], sc = [0, 0, 0, 0];
+    for (let k = 0; k < S; k++) {
+      const opp = [0, 1, 2].map(f => g.placed[o][f].map(x => (x.card.isGen || g.shown[x.card.id]) ? { v: x.card.v, amb: x.amb, gp: x.card.gp } : { v: pool[Math.floor(g.rnd() * pool.length)], amb: x.amb }));
+      opts.forEach((fc, i) => {
+        const now = [];
+        for (let f = 0; f < 3; f++) {
+          const mine = g.placed[p][f].map(x => ({ v: x.card.v, amb: x.amb, gp: x.card.gp })); if (fc === f) mine.push({ v: 0, gp });
+          now.push(resolveField(f, p === 0 ? mine : opp[f], p === 0 ? opp[f] : mine, g.ownerAtStart[f]).now);
+        }
+        const w = winnerOf(g.ownerAtStart, now);
+        sc[i] += now.filter(x => x === p).length - now.filter(x => x === o).length + (w === p ? 20 : w === o ? -20 : 0);
+      });
+    }
+    let best = 0; for (let i = 1; i < 4; i++) if (sc[i] > sc[best] + 0.3 * S) best = i;
+    return opts[best];
   }
 
   function canPass(g, p) { return g.deployed[p] >= 1 || g.hand[p].length === 0; }
@@ -682,7 +796,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
     else actPass(g, p);
   }
 
-  const API = { MODES, GENERALS, MORALE_CAP, use, actCommand, actShoot, actCharge, shootTargets, aiCommand, aiShoot, aiCharge, canAmbush2, slotsLeft, RULES, FOREST, PLAINS, HEIGHTS, FIELD_NAME, FIELD_EN, UNIT, UNIT_EN, DECK_VALUES,
+  const API = { FINAL, MODES, GENERALS, actPreCommand, aiPreCommand, actLateAmbush, aiLateAmbush, actReinforce, aiReinforce, MORALE_CAP, use, actCommand, actShoot, actCharge, shootTargets, aiCommand, aiShoot, aiCharge, canAmbush2, slotsLeft, RULES, FOREST, PLAINS, HEIGHTS, FIELD_NAME, FIELD_EN, UNIT, UNIT_EN, DECK_VALUES,
     power, resolveField, winnerOf, newGame, startRound, canPass, canAmbush,
     actDeploy, actAmbush, actPass, battle, supply, aiSupplyChoice, endRound, aiChoose, applyChoice };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.FL = API;
@@ -737,7 +851,7 @@ function render(){
   FL.use(g);
   for(const [p,id] of [[1,'oGen'],[0,'mGen']]){const el=$(id);
     if(g.gen&&g.gen[p]){const G=FL.GENERALS[g.gen[p]];el.style.display='';
-      el.innerHTML=`${G.name} <span class="mor">${'●'.repeat(g.mor[p])}${'○'.repeat(FL.MORALE_CAP-g.mor[p])}</span>`+(g.gen[p]==='vanguard'&&!g.genReady[p]?' <span style="opacity:.7">（主將離隊）</span>':'')+(g.cmd&&g.cmd[p]?' <b style="color:#ffd24a">號令中</b>':'');
+      el.innerHTML=`${G.name} <span class="mor">${'●'.repeat(g.mor[p])}${'○'.repeat(FL.MORALE_CAP-g.mor[p])}</span>`+(g.gen[p]==='vanguard'&&!g.genReady[p]?' <span style="opacity:.7">（主將離隊）</span>':'')+(g.cmd&&g.cmd[p]?' <b style="color:#ffd24a">號令中</b>':'')+(g.siege&&g.siege[p]?' <b style="color:#ffd24a">破城中</b>':'')+(g.seize&&g.seize[p]?' <b style="color:#ffd24a">奪城中</b>':'');
       el.onclick=()=>showGen(p);}
     else el.style.display='none';}
   $('firstp').textContent=`先手：${ownerName(g.first)}`; $('firstp').style.color=g.first===0?'#f3a59b':'#9dbcf0';
@@ -763,7 +877,7 @@ function render(){
       const L=document.createElement('div'); L.className='lane '+(side===1?'opp':'me');
       const st=document.createElement('div'); st.className='stack';
       const cs=res?(side===0?res.cards0:res.cards1):g.placed[side][f];
-      const opened=g.phase==='charge';
+      const opened=g.phase==='reinforce';
       for(const x of cs){
         const pub=x.card.isGen||(g.shown&&g.shown[x.card.id]);
         const el=cardEl(x.card,'s',side,{back:side===1&&!res&&!opened&&!pub,amb:x.amb});
@@ -782,6 +896,8 @@ function render(){
       let pe=null;
       if(g.pend[side]&&g.pend[side].f===f){pe=cardEl(side===0?g.pend[0].card:null,'s',side,{back:side===1,amb:true});pe.classList.add('pend');}
       let pe2=null; if(g.pend2&&g.pend2[side]&&g.pend2[side].f===f){pe2=cardEl(side===0?g.pend2[0].card:null,'s',side,{back:side===1,amb:true});pe2.classList.add('pend');}
+      if(g.siege&&g.siege[side]&&!res&&g.ownerAtStart[f]===1-side){const t=document.createElement('div');t.className='cmdtag';t.textContent='破城 +2';if(side===1)L.appendChild(t);else setTimeout(()=>L.appendChild(t));}
+      if(g.seize&&g.seize[side]&&!res&&g.ownerAtStart[f]===1-side){const t=document.createElement('div');t.className='cmdtag';t.textContent='奪城';if(side===1)L.appendChild(t);else setTimeout(()=>L.appendChild(t));}
       if(g.cmd&&g.cmd[side]&&!res){const t=document.createElement('div');t.className='cmdtag';t.textContent='號令 +1';if(side===1)L.appendChild(t);else setTimeout(()=>L.appendChild(t));}
       if(side===1){ if(pe2)L.appendChild(pe2); if(pe)L.appendChild(pe); if(det)L.appendChild(det); L.appendChild(st); L.appendChild(pw); }
       else { L.appendChild(pw); L.appendChild(st); if(det)L.appendChild(det); if(pe)L.appendChild(pe); if(pe2)L.appendChild(pe2); }
@@ -796,15 +912,18 @@ function render(){
     let tt=own===-1?FL.FIELD_NAME[f]:`${FL.FIELD_NAME[f]}・${own===0?'紅':'藍'}${full?'・黑旗':''}`;
     tag.textContent=tt; fw.appendChild(tag);
     const chargeMe=g.phase==='charge'&&g.queue[0]===0;
+    const reinMe=(g.phase==='reinforce'&&g.queue[0]===0&&sel!=null&&g.ownerAtStart[f]===0)||(g.phase==='lateamb'&&g.queue[0]===0&&sel!=null);
+    if(reinMe) col.classList.add('target');
+    const doRein=()=>{try{ if(g.phase==='lateamb') FL.actLateAmbush(g,0,sel,f); else FL.actReinforce(g,0,sel,f);}catch(e){$('msg').textContent=e.message;return;} sel=null; after();};
     if(chargeMe) col.classList.add('target');
-    fw.onclick=(e)=>{ e.stopPropagation(); if(chargeMe){FL.actCharge(g,0,f);after();} else if(myTurn&&sel!=null) doPlace(f); else showInfo(f); };
+    fw.onclick=(e)=>{ e.stopPropagation(); if(reinMe){doRein();} else if(chargeMe){FL.actCharge(g,0,f);after();} else if(myTurn&&sel!=null) doPlace(f); else showInfo(f); };
     col.appendChild(fw);
     col.appendChild(lane(0));
     if(shown){const r=document.createElement('div');r.className='res'+(stage!=null&&f===stage-1?' fade':'');r.textContent=res.text;col.appendChild(r);}
     { const tf=tfOf(own,full), img=fw.querySelector('img');
       if(lastTf[f]!=null&&lastTf[f]!==tf){ img.style.transition='none'; img.animate([{transform:lastTf[f]},{transform:tf}],{duration:650,easing:'cubic-bezier(.3,1.4,.5,1)'}); }
       lastTf[f]=tf; }
-    col.onclick=()=>{ if(chargeMe){FL.actCharge(g,0,f);after();} else if(myTurn&&sel!=null) doPlace(f); };
+    col.onclick=()=>{ if(reinMe){doRein();} else if(chargeMe){FL.actCharge(g,0,f);after();} else if(myTurn&&sel!=null) doPlace(f); };
     B.appendChild(col);
   }
   // hand
@@ -813,6 +932,7 @@ function render(){
     const el=cardEl(c,'m',0); if(sel===c.id) el.classList.add('sel');
     el.onclick=()=>{
       if(g.phase==='deploy'&&g.turn===0&&!busy){ sel=sel===c.id?null:c.id; render(); }
+      else if((g.phase==='reinforce'||g.phase==='lateamb')&&g.queue[0]===0&&!busy){ sel=sel===c.id?null:c.id; render(); }
     };
     H.appendChild(el);
   }
@@ -831,17 +951,29 @@ function render(){
       btn('Pass','red',()=>{FL.actPass(g,0);sel=null;ambMode=false;after();},!FL.canPass(g,0));
     } else m=g.turn===0?'':g.passed[0]?'你已 pass，等電腦行動…':'電腦思考中…';
   } else if(g.phase==='command'){
-    if(g.queue[0]===0&&!busy){ m=`回合開始：統帥要發動號令嗎？（士氣 ${FL.GENERALS.marshal.cost}，本回合你每張兵 +1）`;
-      btn('發動號令','pri',()=>{FL.actCommand(g,0,true);after();}); btn('不發動','',()=>{FL.actCommand(g,0,false);after();}); }
+    if(g.queue[0]===0&&!busy){ const GG=FL.GENERALS[g.gen[0]]; m=g.gen[0]==='seize'?`回合開始：破城將要宣告奪城嗎？（士氣 ${GG.cost}，本回合你擊潰的敵佔戰場直接轉成你佔領）`:g.gen[0]==='siege'?`回合開始：破城將要發動嗎？（士氣 ${GG.cost}，本回合你在敵佔戰場的兵每張 +2）`:`回合開始：統帥要發動號令嗎？（士氣 ${GG.cost}，本回合你每張兵 +1）`;
+      btn(g.gen[0]==='seize'?'宣告奪城':'發動號令','pri',()=>{FL.actCommand(g,0,true);after();}); btn('不發動','',()=>{FL.actCommand(g,0,false);after();}); }
     else m='電腦考慮是否發動號令…';
+  } else if(g.phase==='reinforce'){
+    if(g.queue[0]===0&&!busy){ m=sel==null?`亮牌！援軍將：選一張手牌，再點你佔領的戰場（士氣 ${FL.GENERALS.reinforce.cost}）`:'點你佔領的戰場，把這張牌正面加入';
+      btn('不增援','',()=>{sel=null;FL.actReinforce(g,0,null,null);after();}); }
+    else m='亮牌！電腦考慮是否派出援軍…';
+  } else if(g.phase==='precmd'){
+    if(g.queue[0]===0&&!busy){ m=`雙方都 pass 了。統帥要發動號令嗎？（士氣 ${FL.GENERALS[g.gen[0]].cost}，本回合你每張兵 +1）`;
+      btn('發動號令','pri',()=>{FL.actPreCommand(g,0,true);after();}); btn('不發動','',()=>{FL.actPreCommand(g,0,false);after();}); }
+    else m='電腦考慮是否發動號令…';
+  } else if(g.phase==='lateamb'){
+    if(g.queue[0]===0&&!busy){ m=sel==null?`雙方都 pass 了。伏將：選一張手牌，再點戰場多埋 1 張伏兵（士氣 ${FL.GENERALS.lateamb.cost}）`:'點一處戰場，把這張牌埋成伏兵（下回合就位）';
+      btn('不埋','',()=>{sel=null;FL.actLateAmbush(g,0,null,null);after();}); }
+    else m='電腦的伏將考慮中…';
   } else if(g.phase==='shoot'){
     if(g.queue[0]===0&&!busy){ m=`雙方都 pass 了。弓將：點對手一張蓋牌射擊（士氣 ${FL.GENERALS.archer.cost}，戰力 ${FL.GENERALS.archer.range} 以下撤退）`;
       btn('不射擊','',()=>{FL.actShoot(g,0,null,null);after();}); }
     else m='電腦的弓將瞄準中…';
   } else if(g.phase==='charge'){
-    if(g.queue[0]===0&&!busy){ m=`亮牌！先鋒將要突入嗎？點一處戰場（士氣 ${FL.GENERALS.vanguard.cost}，主將戰力 ${FL.GENERALS.vanguard.power}）`;
+    if(g.queue[0]===0&&!busy){ m=`雙方都 pass 了。先鋒將要突入嗎？點一處戰場（士氣 ${FL.GENERALS.vanguard.cost}，主將戰力 ${FL.GENERALS.vanguard.power}）`;
       btn('不突入','',()=>{FL.actCharge(g,0,null);after();}); }
-    else m='亮牌！電腦考慮是否讓先鋒將突入…';
+    else m='電腦考慮是否讓先鋒將突入…';
   } else if(stage!=null){
     m=stage===0?'亮牌！':`交戰：${FL.FIELD_NAME[stage-1]}`;
   } else if(g.phase==='supply'&&showRes){
@@ -866,21 +998,24 @@ function doPlace(f){
   sel=null; ambMode=false; after();
 }
 function after(){
+  if(g.phase==='reinforce') openedBefore=true;
   if(g.events&&evIdx<g.events.length){ busy=true; render(); playEvents().then(()=>{busy=false;after();}); return; }
-  if(g.phase==='charge') openedBefore=true;
   render();
   if(g.phase==='deploy'&&g.turn===1){ busy=true; render(); setTimeout(aiStep,700); }
-  else if(['command','shoot','charge'].includes(g.phase)&&g.queue[0]===1){ busy=true; render(); setTimeout(aiGen,800); }
+  else if(['command','shoot','charge','reinforce','precmd','lateamb'].includes(g.phase)&&g.queue[0]===1){ busy=true; render(); setTimeout(aiGen,800); }
   else if(g.phase==='reveal'){ busy=true; setTimeout(doBattle,600); }
 }
 function aiGen(){
   if(g.phase==='command') FL.actCommand(g,1,FL.aiCommand(g,1));
   else if(g.phase==='shoot'){const t=FL.aiShoot(g,1);FL.actShoot(g,1,t?t.f:null,t?t.id:null);}
   else if(g.phase==='charge') FL.actCharge(g,1,FL.aiCharge(g,1));
+  else if(g.phase==='precmd') FL.actPreCommand(g,1,FL.aiPreCommand(g,1));
+  else if(g.phase==='lateamb'){const r=FL.aiLateAmbush(g,1);FL.actLateAmbush(g,1,r?r.id:null,r?r.f:null);}
+  else if(g.phase==='reinforce'){const r=FL.aiReinforce(g,1);FL.actReinforce(g,1,r?r.id:null,r?r.f:null);}
   busy=false; after();
 }
 function showGen(p){const G=FL.GENERALS[g.gen[p]];
-  $('infoBox').innerHTML=`<h2>${p===0?'你':'電腦'}的武將：${G.name}</h2><p>類型：${G.type}｜時機：${G.timing}｜士氣 ${G.cost}</p><p>${G.text}</p><p>目前士氣：${g.mor[p]} / ${FL.MORALE_CAP}</p><p style="opacity:.75">士氣：開局先手 +1，每回合結束雙方 +1，上限 ${FL.MORALE_CAP}。每回合戰術最多 1 次。</p><div class="row"><button class="pri" data-close="mInfo">關閉</button></div>`;
+  $('infoBox').innerHTML=`<h2>${p===0?'你':'電腦'}的武將：${G.name}</h2><p>類型：${G.type}｜時機：${G.timing}｜士氣 ${G.cost}</p><p>${G.text}</p><p>目前士氣：${g.mor[p]} / ${FL.MORALE_CAP}</p><p style="opacity:.75">士氣：開局先手 +1，每回合結束雙方 +1，上限 ${FL.MORALE_CAP}。每回合戰術最多 1 次。同一時機雙方都能發動時，先手方先決定，再換後手方。</p><div class="row"><button class="pri" data-close="mInfo">關閉</button></div>`;
   $('mInfo').classList.add('show');}
 function aiStep(){
   const ch=FL.aiChoose(g,1); FL.applyChoice(g,1,ch); busy=false; after();
@@ -914,7 +1049,7 @@ function showInfo(f){
 }
 function openStart(){ $('mEnd').classList.remove('show'); $('mStart').classList.add('show'); }
 function startGame(){
-  let og=oppGen; if(og==='random'){const ks=Object.keys(FL.GENERALS);og=ks[Math.floor(Math.random()*ks.length)];}
+  let og=oppGen; if(og==='random'){const ks=FL.FINAL;og=ks[Math.floor(Math.random()*ks.length)];}
   const gens=mode==='quick'&&(myGen||og)?[myGen||null,og||null]:null;
   g=FL.newGame({difficulty:diff,mode,gens}); setModeText(); FL.startRound(g); g.roundFirst=g.first;
   if(g.gen) g.log.push(`武將：你 ${g.gen[0]?FL.GENERALS[g.gen[0]].name:'無'}｜電腦 ${g.gen[1]?FL.GENERALS[g.gen[1]].name:'無'}；${ownerName(g.first)}先手，起始士氣 +1`);
@@ -940,13 +1075,15 @@ function setModeText(){
   $('deckLine').textContent='牌組（'+M.name+'）：'+MDESC[mode].split('；').slice(0,1)[0].replace(/^每方 \d+ 張：/,'每方 '+M.deck.length+' 張：');
 }
 $('mode').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m; if(!m) return; mode=m; localStorage.setItem('trv_mode',m); setModeText();};
+const OLDMAP={marshal:'premarshal',ambusher:'lateamb',siege:'seize'};
 let myGen=localStorage.getItem('trv_gen')??'vanguard', oppGen=localStorage.getItem('trv_ogen')??'random';
+myGen=OLDMAP[myGen]||myGen; oppGen=OLDMAP[oppGen]||oppGen;
 function setGenText(){
   [...$('genPick').children].forEach(b=>b.classList.toggle('on',b.dataset.g===myGen));
   [...$('oppPick').children].forEach(b=>b.classList.toggle('on',b.dataset.g===oppGen));
   $('genDesc').innerHTML=myGen?`<b>${FL.GENERALS[myGen].name}</b>（${FL.GENERALS[myGen].type}｜${FL.GENERALS[myGen].timing}｜士氣 ${FL.GENERALS[myGen].cost}）：${FL.GENERALS[myGen].text}`:'不帶武將，也沒有士氣。';
   $('genBox').style.display=mode==='quick'?'':'none';
-  $('genRules').innerHTML=mode==='quick'?'<h3>武將與士氣（快速模式）</h3><ul><li>士氣：開局先手 +1，每回合結束雙方 +1，上限 5。每回合戰術最多 1 次。</li>'+Object.values(FL.GENERALS).map(G=>`<li><b>${G.name}</b>（${G.type}｜${G.timing}｜士氣 ${G.cost}）：${G.text}</li>`).join('')+'</ul>':'';
+  $('genRules').innerHTML=mode==='quick'?'<h3>武將與士氣（快速模式）</h3><ul><li>士氣：開局先手 +1，每回合結束雙方 +1，上限 5。每回合戰術最多 1 次。同一時機雙方都能發動時，先手方先決定，再換後手方。</li>'+FL.FINAL.map(k=>FL.GENERALS[k]).map(G=>`<li><b>${G.name}</b>（${G.type}｜${G.timing}｜士氣 ${G.cost}）：${G.text}</li>`).join('')+'</ul>':'';
 }
 $('genPick').onclick=e=>{const v=e.target.dataset&&e.target.dataset.g; if(v==null) return; myGen=v; localStorage.setItem('trv_gen',v); setGenText();};
 $('oppPick').onclick=e=>{const v=e.target.dataset&&e.target.dataset.g; if(v==null) return; oppGen=v; localStorage.setItem('trv_ogen',v); setGenText();};
