@@ -24,7 +24,9 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
 .bar .blue{color:#8fb0ea}.bar .redt{color:#ef9a90}
 .pill{background:rgba(255,255,255,.08);border-radius:10px;padding:2px 7px}
 #warn{margin:2px 10px;padding:5px 8px;border-radius:8px;background:#7a2a1a;font-size:12px;display:none}
-#board{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 8px}
+#board{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto auto auto;column-gap:6px;row-gap:0;padding:4px 8px}
+.col{grid-row:span 4;display:grid!important;grid-template-rows:subgrid;row-gap:0}
+.col>.res{align-self:start}
 .col{display:flex;flex-direction:column;align-items:stretch;border-radius:10px;padding:4px 3px;background:rgba(255,255,255,.04);position:relative;transition:background .2s;min-width:0}
 .col.target{background:rgba(201,162,39,.22);box-shadow:0 0 0 2px var(--gold) inset;cursor:pointer}
 .lane{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:6px;padding:3px 2px;min-height:78px}
@@ -38,8 +40,8 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
 .det.b{color:#bcd0f5}.det.r{color:#f6c2bb}
 .fieldwrap{position:relative;cursor:pointer;height:118px;display:flex;align-items:center;justify-content:center;margin:2px 0 8px}
 .fieldwrap img{width:84%;display:block;border-radius:5px;transition:transform .6s cubic-bezier(.3,1.4,.5,1), box-shadow .4s;box-shadow:0 2px 6px rgba(0,0,0,.6)}
-.fieldwrap.o0 img{box-shadow:0 0 0 3px var(--red),0 0 14px rgba(239,90,70,.7);transform:rotate(30deg)}
-.fieldwrap.o1 img{box-shadow:0 0 0 3px #4a7fd6,0 0 14px rgba(90,140,240,.7);transform:rotate(-30deg)}
+.fieldwrap.o0 img{box-shadow:0 0 0 3px var(--red),0 0 14px rgba(239,90,70,.7);transform:rotate(45deg)}
+.fieldwrap.o1 img{box-shadow:0 0 0 3px #4a7fd6,0 0 14px rgba(90,140,240,.7);transform:rotate(-45deg)}
 .fieldwrap.o0.full img{transform:rotate(90deg) scale(.9)}
 .fieldwrap.o1.full img{transform:rotate(-90deg) scale(.9)}
 .ftag{position:absolute;left:50%;transform:translateX(-50%);bottom:-8px;font-size:10px;font-weight:900;padding:1px 7px;border-radius:8px;white-space:nowrap;background:#000c;z-index:2}
@@ -139,6 +141,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
 #cutin .tx{font-size:16px;font-weight:700;color:#fff3c4;margin-top:4px}
 #cutin.b .band{text-align:right}
 .cmdtag{font-size:9.5px;font-weight:900;color:#3a2600;background:#ffd24a;border-radius:6px;padding:0 5px;margin:1px auto;width:max-content}
+.mflag{width:1.25em;height:1.25em;vertical-align:-.25em;background:#f3ead8;border-radius:3px;padding:1px;margin-right:1px}
 </style>
 </head>
 <body>
@@ -190,14 +193,16 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
     <li><b>② 亮牌</b>，<b>③ 交戰</b>：只比<b>戰力</b>。任何戰場要改變狀態，都要<b>多 2 點以上</b>：
       <ul><li>無人 → 佔領</li><li>對手佔領 → 擊潰，轉回無人</li></ul>
       交戰後所有翻開的牌進棄牌堆。</li>
-    <li><b>④ 補給</b>：可把 1 張手牌放到牌庫底，再補到 <span class="hs">5</span> 張。<span id="reshRule"></span></li>
+    <li><b>④ 補給</b>：補到 <span class="hs">5</span> 張。<span id="reshRule"></span></li>
   </ul>
   <h3>勝利</h3>
-  <ul><li>剛佔下的戰場斜放；回合開始時轉成<b>完全佔領</b>（轉 90 度，盾徽朝向自己）。</li><li>三地全佔，或回合結束時你有<b>兩處完全佔領</b>的戰場還在手上（守住一整回合）。</li>
+  <ul><li>佔下戰場：轉 45 度（斜放），旗子朝向你。被擊潰：轉回擺正。</li><li>結算時，原本是你的戰場又守住了 → 再轉 45 度，<b>黑旗</b>朝向你。</li><li>三處結算完：<b>兩張黑旗</b>朝向你，或<b>三張戰場</b>的旗都朝向你 → 獲勝。沒獲勝的話，黑旗全部轉回 45 度。</li>
   <li>任一方手牌用完 → 比佔領數；相同比高地 › 平原 › 森林。</li></ul>
+  <h3>兵種</h3>
+  <ul><li><b>民兵 HOME GROUND（旗＝2）</b>：在無人佔領或你佔領的戰場（回合開始時）算 2；攻打敵佔戰場時算 1。森林伏兵先算 2 再 ×2 = 4。</li><li><b>騎兵・弩車（🌲=2）</b>：在森林算 2。</li></ul>
   <h3>戰場效果</h3>
   <ul>
-    <li><b>森林</b>　SKIRMISH：2 種以上不同的 1・2・3 → 總戰力 +2　COVERT STRIKE：伏兵在此 → 該張 ×2　騎兵・弩車在森林 = 2</li>
+    <li><b>森林</b>　SKIRMISH：民兵・步兵・弓兵中有 2 種以上 → 總戰力 +2　COVERT STRIKE：伏兵在此 → 該張 ×2　騎兵・弩車在森林 = 2</li>
     <li><b>平原</b>　CAVALRY CHARGE：平原不是你的時，每張騎兵 +2　PHALANX：步兵 2 張以上 → 每張步兵 +1</li>
     <li><b>高地</b>　HIGH GROUND：弓兵・弩車每張 +1　UPHILL：攻打對手佔領的高地時，民兵・步兵每張 −1（有弩車則不扣）</li>
   </ul>
@@ -266,7 +271,8 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
     let p = 0;
     if (f === FOREST) {
       for (const c of cards) {
-        let x = c.v <= 3 ? c.v : 2;
+        const home = c.v === 1 && occMe !== -1;
+        let x = home ? 2 : (c.v <= 3 ? c.v : 2);
         if (c.v >= 4) det.push(`${UNIT[c.v]} 重裝受阻 =2`);
         if (c.amb && RULES.ambMult !== 1) { x *= RULES.ambMult; det.push(`伏兵 ${UNIT[c.v]} ×${RULES.ambMult}（COVERT STRIKE）`); }
         p += x;
@@ -274,7 +280,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
       const kinds = new Set(cards.filter(c => c.v >= 1 && c.v <= 3).map(c => c.v));
       if (kinds.size >= 2) { p += 2; det.push('SKIRMISH +2'); }
     } else if (f === PLAINS) {
-      for (const c of cards) p += c.v;
+      for (const c of cards) p += (c.v === 1 && occMe !== -1) ? 2 : c.v;
       const cav = cards.filter(c => c.v === 4).length;
       const oppWall = RULES.phalanx === 'wall' && opp && opp.filter(c => c.v === 2).length >= 2;
       if (cav && occMe !== 1) {
@@ -289,7 +295,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
         p += b; det.push(`PHALANX +${b}`);
       }
     } else {
-      for (const c of cards) p += c.v;
+      for (const c of cards) p += (c.v === 1 && occMe !== -1) ? 2 : c.v;
       const hg = cards.filter(c => c.v === 3 || c.v === 5).length;
       if (hg) { p += hg; det.push(`HIGH GROUND +${hg}`); }
       if (occMe === -1) {
@@ -303,6 +309,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
     }
     for (const c of cards) if (c.gp) { p += c.gp; det.push(`${c.gname || '主將'} ${c.gp}`); }
     if (CUR && CUR.cmd && CUR.cmd[me]) { p += cards.length; det.push(`號令 +${cards.length}`); }
+    { const hm = occMe !== -1 ? cards.filter(c => c.v === 1).length : 0; if (hm) det.push(`HOME GROUND 民兵=2 ×${hm}`); }
     p = Math.max(0, p);
     return withDetail ? { p, det } : p;
   }
@@ -556,7 +563,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
   }
   function aiSupplyChoice(g) {
     const one = g.hand[1].find(c => c.v === 1);
-    return one && g.deck[1].length ? one.id : null;
+    return null;
   }
   function endRound(g) {
     // 先手
@@ -687,7 +694,7 @@ const IMGS={"cavalry_red": "data:image/webp;base64,UklGRhozAABXRUJQVlA4WAoAAAAQA
 const FIG={1:'militia',2:'infantry',3:'archer',4:'cavalry',5:'ballista'};
 const FIMG=['field_forest','field_plains','field_heights'];
 const FINFO=[
- {n:'森林 FOREST',e:['<b>SKIRMISH</b>：你在森林有 2 種以上不同的 1・2・3 → 總戰力 +2','<b>COVERT STRIKE</b>：伏兵就位在森林 → 那張牌戰力 ×2','騎兵、弩車在森林戰力算 2（兵卡上 🌲=2）']},
+ {n:'森林 FOREST',e:['<b>SKIRMISH</b>：你在森林有民兵・步兵・弓兵中 2 種以上 → 總戰力 +2','<b>COVERT STRIKE</b>：伏兵就位在森林 → 那張牌戰力 ×2','騎兵、弩車在森林戰力算 2（兵卡上 🌲=2）']},
  {n:'平原 PLAINS',e:['<b>CAVALRY CHARGE</b>：回合開始時平原不是你的 → 每張騎兵 +2','<b>PHALANX</b>：你在平原有 2 張以上步兵 → 每張步兵 +1']},
  {n:'高地 HEIGHTS',e:['<b>HIGH GROUND</b>：弓兵、弩車每張 +1','<b>UPHILL</b>：回合開始時高地由對手佔領 → 你的民兵、步兵每張 −1；你有弩車在高地則不扣']}];
 let g=null, sel=null, ambMode=false, busy=false, diff='normal', showRes=false;
@@ -701,7 +708,7 @@ function cutin(e){const c=$('cutin'),G=FL.GENERALS[e.gen],ms=e.p===1?1700:1200;
   return sleep(ms).then(()=>{c.className='';});}
 async function playEvents(){while(g.events&&evIdx<g.events.length){await cutin(g.events[evIdx++]);}}
 function toast(t){const d=document.createElement('div');d.textContent=t;$('toast').appendChild(d);setTimeout(()=>d.remove(),2500);}
-const tfOf=(own,full)=>own===-1?'none':own===0?(full?'rotate(90deg) scale(.9)':'rotate(30deg)'):(full?'rotate(-90deg) scale(.9)':'rotate(-30deg)');
+const tfOf=(own,full)=>own===-1?'none':own===0?(full?'rotate(90deg) scale(.9)':'rotate(45deg)'):(full?'rotate(-90deg) scale(.9)':'rotate(-45deg)');
 const $=id=>document.getElementById(id);
 
 function cardEl(c,size,side,opts={}){
@@ -712,7 +719,7 @@ function cardEl(c,size,side,opts={}){
   d.className=`card ${size} ${col}`+(opts.amb?' amb':'');
   d.innerHTML=`<div class="band"><span class="num">${c.v}</span></div>`+
    `<div class="fig" style="background-image:url(${IMG(`${FIG[c.v]}_${side===0?'red':'blue'}`)})"></div>`+
-   `<div class="nm">${FL.UNIT_EN[c.v]}</div>`+(c.v>=4?'<div class="f2">🌲=2</div>':'')+
+   `<div class="nm">${FL.UNIT_EN[c.v]}</div>`+(c.v>=4?'<div class="f2">🌲=2</div>':c.v===1?`<div class="f2"><svg class="mflag" viewBox="0 0 100 100"><rect x="16" y="6" width="9" height="90" fill="${side===0?'#a3241c':'#1f4e9c'}"/><path d="M25 8 L90 8 L72 31 L90 54 L25 54 Z" fill="${side===0?'#a3241c':'#1f4e9c'}"/></svg>=2</div>`:'')+
    (opts.amb?'<div class="ambtag">伏×</div>':'');
   return d;
 }
@@ -783,10 +790,10 @@ function render(){
     col.appendChild(lane(1));
     const fw=document.createElement('div'); fw.className='fieldwrap';
     const own=res&&!shown?res.before:g.owner[f]; if(own!==-1) fw.classList.add('o'+own);
-    const full=own!==-1&&g.ownerAtStart[f]===own; if(full) fw.classList.add('full');
+    const full=!!(shown&&own!==-1&&res.before===own&&res.after===own); if(full) fw.classList.add('full');
     fw.innerHTML=`<img src="${IMG(`${FIMG[f]}`)}" alt="">`;
     const tag=document.createElement('div'); tag.className='ftag'+(own!==-1?' o'+own:'');
-    let tt=own===-1?FL.FIELD_NAME[f]:`${FL.FIELD_NAME[f]}・${own===0?'紅':'藍'}${full?'・完全佔領':''}`;
+    let tt=own===-1?FL.FIELD_NAME[f]:`${FL.FIELD_NAME[f]}・${own===0?'紅':'藍'}${full?'・黑旗':''}`;
     tag.textContent=tt; fw.appendChild(tag);
     const chargeMe=g.phase==='charge'&&g.queue[0]===0;
     if(chargeMe) col.classList.add('target');
@@ -806,7 +813,6 @@ function render(){
     const el=cardEl(c,'m',0); if(sel===c.id) el.classList.add('sel');
     el.onclick=()=>{
       if(g.phase==='deploy'&&g.turn===0&&!busy){ sel=sel===c.id?null:c.id; render(); }
-      else if(g.phase==='supply'&&showRes){ sel=sel===c.id?null:c.id; render(); }
     };
     H.appendChild(el);
   }
@@ -839,8 +845,8 @@ function render(){
   } else if(stage!=null){
     m=stage===0?'亮牌！':`交戰：${FL.FIELD_NAME[stage-1]}`;
   } else if(g.phase==='supply'&&showRes){
-    m=sel==null?'交戰結束。補給：可選一張手牌放到牌庫底（選填）':`這張會放到牌庫底，然後補滿 ${g.handSize} 張`;
-    btn(sel==null?'不放，直接補給':'放到牌庫底並補給','pri',doSupply);
+    m=`交戰結束。補給：補滿 ${g.handSize} 張`;
+    btn('補給','pri',doSupply);
   } else if(g.phase==='over'&&stage==null){
     m=endText(); btn('再來一局','pri',()=>openStart());
   }
@@ -891,7 +897,7 @@ async function doBattle(){
   if(g.phase==='over') setTimeout(showEnd,700);
 }
 function doSupply(){
-  FL.supply(g,0,sel); FL.supply(g,1,FL.aiSupplyChoice(g)); sel=null; showRes=false;
+  FL.supply(g,0,null); FL.supply(g,1,null); sel=null; showRes=false;
   FL.endRound(g);
   if(g.phase==='over'){ showRes=true; render(); showEnd(); return; }
   g.roundFirst=g.turn===-1?g.first:g.first;
