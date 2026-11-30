@@ -48,6 +48,8 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
 .ftag.o0{background:var(--red)}.ftag.o1{background:var(--blue)}
 .res{font-size:10.5px;color:#ffe28a;font-weight:700;text-align:center;margin-top:3px;line-height:1.25}
 .pend{transform:rotate(90deg);margin:6px 8px}
+.card{--r:rotate(0deg)}
+.stack .card.amb{--r:rotate(90deg);transform:var(--r);margin:0 8px}
 @media (min-width:600px){#app{max-width:760px}.card.s{width:44px;height:64px}.card.s .num{font-size:19px}.fieldwrap{height:170px}.lane{min-height:100px}}
 .tokbox{display:flex;align-items:center;gap:7px;cursor:pointer}
 .tok{width:34px;height:50px;perspective:400px;flex:none}
@@ -115,9 +117,9 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
 #toast div{background:rgba(30,22,12,.94);border:1px solid #c9a227;color:#ffe9b0;font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;animation:tst 2.4s ease both;white-space:nowrap}
 @keyframes tst{0%{opacity:0;transform:translateY(-8px)}10%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0}}
 .card.flip{animation:flipIn .45s ease both}
-@keyframes flipIn{0%{transform:rotateY(90deg);filter:brightness(1.6)}100%{transform:none;filter:none}}
+@keyframes flipIn{0%{transform:var(--r) rotateY(90deg);filter:brightness(1.6)}100%{transform:var(--r);filter:none}}
 .card.enter{animation:enter .35s ease-out both}
-@keyframes enter{0%{transform:translateY(-16px) scale(1.15);opacity:0}100%{transform:none;opacity:1}}
+@keyframes enter{0%{transform:translateY(-16px) scale(1.15) var(--r);opacity:0}100%{transform:var(--r);opacity:1}}
 .col.focus{background:rgba(255,226,138,.16);box-shadow:0 0 0 2px #ffe28a inset}
 .col.dim{opacity:.55}
 .pw big.pop{display:inline-block;animation:pop .5s ease both}
@@ -187,7 +189,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
   <h2>規則速覽</h2>
   <h3>每回合</h3>
   <ul>
-    <li><b>⓪ 伏兵就位</b>：上回合的伏兵轉成直放，加入該戰場（不佔本回合的出牌數）。</li>
+    <li><b>⓪ 伏兵就位</b>：上回合的伏兵從後排推到前排，<b>仍然橫放</b>，加入該戰場（不佔本回合的出牌數）。亮牌時橫放的牌就是伏兵，在森林 ×2。</li>
     <li><b>① 輪流佈署</b>：先手卡朝上的一方先出。佔領較多的一方拿先手；相同時由上回合後手拿先手。輪到你時三選一：
       <ul><li><b>派兵</b>：蓋 1 張到任一戰場</li>
       <li><b>伏兵</b>：蓋 1 張橫放，下回合才參戰（場上最多 1 張）</li>
@@ -226,7 +228,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
   const FIELD_EN = ['FOREST', 'PLAINS', 'HEIGHTS'];
   const UNIT = { 1: '民兵', 2: '步兵', 3: '弓兵', 4: '騎兵', 5: '弩車' };
   const UNIT_EN = { 1: 'MILITIA', 2: 'INFANTRY', 3: 'ARCHER', 4: 'CAVALRY', 5: 'BALLISTA' };
-  const RULES = { flip: false, ambSlot: 'now', ambMult: 2, phalanx: 'base' };  // phalanx: base | each2 | total3 | any1 | wall  // ambSlot: free | now | next
+  const RULES = { springAny: true, flip: false, ambSlot: 'now', ambMult: 2, phalanx: 'base' };  // phalanx: base | each2 | total3 | any1 | wall  // ambSlot: free | now | next
   const DECK_VALUES = [1,1,1,1,1,1, 2,2,2,2,2,2, 3,3,3,3,3, 4,4,4,4, 5,5,5];
 
   // 模式：std＝標準 24 張；quick＝快速 12 張（手牌 4、牌庫抽完可重洗 1 次）
@@ -258,13 +260,14 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
       text: '雙方都 pass 後、亮牌前：本回合你每張出戰的兵 +1。' },
     lateamb: { name: '伏將', type: '伏兵', timing: '亮牌前', cost: 1,
       text: '雙方都 pass 後、亮牌前：從手牌再埋 1 張伏兵（不算出牌數；場上最多 2 張未就位的伏兵）。' },
-    spring: { name: '伏將', type: '伏兵參戰', timing: '亮牌後', cost: 1,
-      text: '亮牌後、結算前：讓一張佈署時埋下、尚未就位的伏兵立刻翻開參戰（森林一樣 ×2）。' },
+    spring: { name: '伏將', type: '殺出', timing: '亮牌後', cost: 2,
+      text: '亮牌後、結算前：1 張未就位的伏兵立刻參戰（森林一樣 ×2）。' },
     ambusher: { name: '伏將', type: '伏兵', timing: '佈署中', cost: 1,
       text: '佈署中：本回合可以多埋 1 張伏兵（場上最多 2 張未就位的伏兵）。埋第 2 張時付 1 士氣。' }
   };
   GENERALS.lateamb.text = '雙方都 pass 後、亮牌前：從手牌再埋 1 張伏兵（不算出牌數；場上最多 2 張未就位的伏兵）。';
-  GENERALS.lateamb.type = '多伏一人';
+  GENERALS.lateamb.type = '多伏';
+  GENERALS.lateamb.text = '亮牌前：多埋 1 張伏兵（不算出牌數；場上最多 2 張未就位的伏兵）。';
   const PASSIVE = {
     vanguard: { name: '乘勝', text: '本回合你擊潰敵佔戰場時，士氣 +1。' },
     archer: { name: '鷹眼', text: '對手的伏兵就位時，你可以看到那張牌。' },
@@ -435,7 +438,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
   const canPostK = (g, p, k) => {
     if (!hasGen(g, p, k === 'spring' ? 'lateamb' : k) || (g.postDone && g.postDone[p][k]) || lim(g, p)) return false;
     if (k === 'reinforce') return g.mor[p] >= GENERALS.reinforce.cost && g.hand[p].length > 0 && (GENERALS.reinforce.any || g.ownerAtStart.includes(p));
-    if (k === 'spring') return g.mor[p] >= GENERALS.spring.cost && !!(g.pend[p] && !g.pend[p].late);
+    if (k === 'spring') return g.mor[p] >= GENERALS.spring.cost && (RULES.springAny ? !!(g.pend[p] || g.pend2[p]) : !!(g.pend[p] && !g.pend[p].late));
     return false; };
   const postNext = (g, p) => Object.keys(POSTK).find(k => canPostK(g, p, k));
   const canPost = (g, p) => !!postNext(g, p);
@@ -540,14 +543,16 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
   function actSpring(g, p, yes) {
     if (g.phase !== 'spring' || g.queue[0] !== p) throw new Error('illegal spring');
     g.postDone[p].spring = 1;
-    if (yes) { const a = g.pend[p]; g.mor[p] -= GENERALS.spring.cost;
-      g.placed[p][a.f].push({ card: a.card, amb: true }); g.shown[a.card.id] = true; g.pend[p] = g.pend2[p]; g.pend2[p] = null;
-      log(g, `${p === 0 ? '你' : '電腦'}的伏將：${FIELD_NAME[a.f]}的伏兵提前殺出！`);
-      g.events.push({ r: g.round, p, gen: 'spring', title: '伏兵參戰', text: `${FIELD_NAME[a.f]}的${UNIT[a.card.v]}（${a.card.v}）提前參戰` }); }
+    if (yes) { const use2 = yes === 2 && g.pend2[p]; const a = use2 ? g.pend2[p] : g.pend[p]; g.mor[p] -= GENERALS.spring.cost;
+      g.placed[p][a.f].push({ card: a.card, amb: true }); g.shown[a.card.id] = true; if (use2) g.pend2[p] = null; else { g.pend[p] = g.pend2[p]; g.pend2[p] = null; }
+      log(g, `${p === 0 ? '你' : '電腦'}的伏將：${FIELD_NAME[a.f]}的伏兵殺出！`);
+      g.events.push({ r: g.round, p, gen: 'spring', title: '殺出', text: `${FIELD_NAME[a.f]}的${UNIT[a.card.v]}（${a.card.v}）提前參戰` }); }
     popQueue(g);
   }
-  function aiSpring(g, p) { use(g); const a = g.pend[p]; if (!a) return false;
-    return fieldScore(g, p, { f: a.f, card: { v: a.card.v, amb: true } }) >= fieldScore(g, p) + (g.springTh != null ? g.springTh : 1); }
+  function aiSpring(g, p) { use(g); const base = fieldScore(g, p) + (g.springTh != null ? g.springTh : 2); let best = false, bs = base;
+    const cand = RULES.springAny ? [[g.pend[p], true], [g.pend2[p], 2]] : [[g.pend[p] && !g.pend[p].late ? g.pend[p] : null, true]];
+    for (const [a, tag] of cand) { if (!a) continue; const v = fieldScore(g, p, { f: a.f, card: { v: a.card.v, amb: true } }); if (v >= bs) { bs = v; best = tag; } }
+    return best; }
   function aiReinforce(g, p) {
     use(g);
     const base = fieldScore(g, p); let best = null, bs = base + 0.5;
@@ -594,6 +599,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
   }
   function aiLateAmbush(g, p) {
     const h = g.hand[p]; if (h.length < 2) return null;
+    if (g.mor[p] < (RULES.resv != null ? RULES.resv : GENERALS.lateamb.cost + GENERALS.spring.cost)) return null;   // 留士氣給殺出
     const o = 1 - p, opp = [0, 1, 2].filter(f => g.owner[f] === o || g.ownerAtStart[f] === o);
     const pick = (f) => { const pref = f === 0 ? h.filter(c => c.v <= 3) : f === 1 ? h.filter(c => c.v === 4 || c.v === 2) : h.filter(c => c.v === 3 || c.v === 5);
       const pool = (pref.length ? pref : h).slice().sort((a, b) => b.v - a.v); return pool[0]; };
@@ -1015,8 +1021,10 @@ function render(){
       btn('不增援','',()=>{sel=null;FL.actReinforce(g,0,null,null);after();}); }
     else m='亮牌！電腦考慮是否派出援軍…';
   } else if(g.phase==='spring'){
-    if(g.queue[0]===0&&!busy){ const a=g.pend[0]; m=`亮牌！伏將「伏兵參戰」：讓${FL.FIELD_NAME[a.f]}的伏兵（${FL.UNIT[a.card.v]} ${a.card.v}）立刻參戰嗎？（士氣 ${FL.GENERALS.spring.cost}${a.f===0?'，森林 ×2':''}）`;
-      btn('伏兵殺出','pri',()=>{FL.actSpring(g,0,true);after();}); btn('留到下回合','',()=>{FL.actSpring(g,0,false);after();}); }
+    if(g.queue[0]===0&&!busy){ const opts=[[g.pend[0],true],[g.pend2[0],2]].filter(x=>x[0]);
+      m=`亮牌！伏將「殺出」：要讓伏兵立刻參戰嗎？（士氣 ${FL.GENERALS.spring.cost}，森林的伏兵 ×2）`;
+      for(const [a,tag] of opts) btn(`${FL.FIELD_NAME[a.f]}的${FL.UNIT[a.card.v]}（${a.card.v}）殺出`,'pri',()=>{FL.actSpring(g,0,tag);after();});
+      btn('不殺出','',()=>{FL.actSpring(g,0,false);after();}); }
     else m='亮牌！電腦的伏將考慮中…';
   } else if(g.phase==='precmd'){
     if(g.queue[0]===0&&!busy){ m=`雙方都 pass 了。統帥要發動號令嗎？（士氣 ${FL.GENERALS.premarshal.cost}，本回合你每張兵 +1）`;
