@@ -1367,7 +1367,7 @@ document.addEventListener('click',e=>{const c=e.target.getAttribute&&e.target.ge
 $('diff').onclick=e=>{const d=e.target.getAttribute('data-d'); if(!d) return; diff=d; [...$('diff').children].forEach(b=>b.classList.toggle('on',b===e.target));};
 $('bGo').onclick=startGame; $('bAgain').onclick=openStart; $('bNew').onclick=openStart;
 $('bRules').onclick=$('bRules2').onclick=()=>$('mRules').classList.add('show');
-$('tokbox').onclick=()=>{ $('infoBox').innerHTML=`<h2>先手卡 INITIATIVE</h2><p>一面紅獅、一面藍鹿，朝上的一面就是本回合的先手。</p><ul><li>第 1 回合：擲硬幣決定</li><li>回合結束時，朝上那一方若<b>佔領較少或相同</b>就翻面（AT END OF ROUND, FLIP IF: FEWER FIELDS OR TIED）</li></ul><div class="row"><button class="pri" data-close="mInfo">關閉</button></div>`; $('mInfo').classList.add('show'); };
+$('tokbox').onclick=()=>{ $('infoBox').innerHTML=`<h2>先手卡 INITIATIVE</h2><p>一面赤獅、一面青鹿，朝上的一面就是本回合的先手。</p><ul><li>第 1 回合：擲硬幣決定</li><li>回合結束時，朝上那一方若<b>佔領較少或相同</b>就翻面（AT END OF ROUND, FLIP IF: FEWER FIELDS OR TIED）</li></ul><div class="row"><button class="pri" data-close="mInfo">關閉</button></div>`; $('mInfo').classList.add('show'); };
 let mode=localStorage.getItem('trv_mode')||'std';
 const MDESC={std:'每方 24 張：民兵×6、步兵×6、弓兵×5、騎兵×4、弩車×3；手牌 5 張。',
  quick:'每方 12 張：民兵×4、步兵×3、弓兵×3、騎兵×1、弩車×1；手牌 5 張；牌庫抽完時，把棄牌堆洗成新牌庫（限 1 次）。約 6 回合。實體玩法：從 24 張版挑出這 12 張即可。'};
