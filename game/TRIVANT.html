@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TRIVANT</title>
 <style>
 :root{--red:#a3241c;--redb:#8b2216;--blue:#1f4e9c;--blueb:#173a73;--paper:#efe8d8;--ink:#2b2622;--gold:#c9a227;--bg:#2a231c}
@@ -83,6 +83,10 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
 #log{font-size:11px;opacity:.75;padding:0 12px 10px;max-height:64px;overflow:auto}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
 .modal.show{display:flex}
+/* 內建瀏覽器（FB、X）底部工具列會蓋住畫面：視窗高度改用「實際看得到的高度」 */
+.modal{box-sizing:border-box;bottom:auto;height:var(--vvh,100vh);height:var(--vvh,100svh);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.modal .box{box-sizing:border-box;max-height:calc(var(--vvh,100svh) - 28px - env(safe-area-inset-bottom))}
+#mStart .gorow{position:sticky;bottom:-16px;margin:10px -16px -16px;padding:10px 16px 12px;background:#f7f1e3;box-shadow:0 -6px 12px rgba(0,0,0,.10);z-index:3}
 html,body{background-color:#1d1712;background-size:cover;background-position:30% center;background-attachment:fixed}
 #app{background:linear-gradient(rgba(34,27,20,.80),rgba(26,21,16,.88))!important}
 body.title #mStart{background:rgba(0,0,0,.35)}
@@ -186,7 +190,7 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
   </div>
   <h3>難度</h3>
   <div class="row diff" id="diff"><button data-d="easy">簡單</button><button data-d="normal" class="on">普通</button><button data-d="hard">困難</button></div>
-  <div class="row"><button class="sm" id="bRules2">先看規則</button><button class="pri" id="bGo">開始</button></div>
+  <div class="row gorow"><button class="sm" id="bRules2">先看規則</button><button class="pri" id="bGo">開始</button></div>
 </div></div>
 
 <div id="banner"><div class="bx"><div class="bt" id="bnT"></div><div class="bs" id="bnS"></div></div></div>
@@ -1357,6 +1361,9 @@ function showInfo(f){
   $('mInfo').classList.add('show');
 }
 document.body.style.backgroundImage=`url(${IMG(`bg`)})`;
+function fitVV(){const v=window.visualViewport;const h=v?v.height:window.innerHeight;document.documentElement.style.setProperty('--vvh',Math.round(h)+'px');document.querySelectorAll('.modal').forEach(m=>m.style.top=(v?v.offsetTop:0)+'px');}
+fitVV(); window.addEventListener('resize',fitVV); window.addEventListener('orientationchange',()=>setTimeout(fitVV,300));
+if(window.visualViewport){visualViewport.addEventListener('resize',fitVV);visualViewport.addEventListener('scroll',fitVV);}
 function openStart(){ $('mEnd').classList.remove('show'); $('mStart').classList.add('show'); document.body.classList.add('title'); }
 function startGame(){
   const need=tier==='twin'?2:tier==='general'?1:0;
