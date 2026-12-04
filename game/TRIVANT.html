@@ -802,8 +802,10 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
   function seqOpen(g, ph) { g.phase = ph; g.wp = g.first; g.passes = 0; seqSkip(g); }
   function seqSkip(g) {
     while (g.passes < 2 && !seqOpts(g, g.wp).length) { g.passes++; g.wp = 1 - g.wp; }
-    if (g.passes >= 2) seqAdvance(g);
+    if (g.passes >= 2) { if (g.uiPause) { g.hold = true; return; } seqAdvance(g); }
   }
+  // 介面模式：每一步都停一下，讓畫面播完流程 cut-in 再前進
+  function seqGo(g) { if (!g.hold) return; g.hold = false; seqAdvance(g); }
   function seqOpts(g, p) {
     const f = g.cur, o = 1 - p, out = [];
     if (g.phase === 'fpre') {
@@ -1054,7 +1056,7 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
     else actPass(g, p);
   }
 
-  const API = { seqAct, seqOpts, seqNext, aiSeq, unknownPool, PASSIVE, hasGen, actSpring, aiSpring, FINAL, MODES, GENERALS, actPreCommand, aiPreCommand, actLateAmbush, aiLateAmbush, actReinforce, aiReinforce, MORALE_CAP, use, actCommand, actShoot, actCharge, shootTargets, aiCommand, aiShoot, aiCharge, canAmbush2, slotsLeft, RULES, FOREST, PLAINS, HEIGHTS, FIELD_NAME, FIELD_EN, UNIT, UNIT_EN, DECK_VALUES,
+  const API = { seqGo, seqAct, seqOpts, seqNext, aiSeq, unknownPool, PASSIVE, hasGen, actSpring, aiSpring, FINAL, MODES, GENERALS, actPreCommand, aiPreCommand, actLateAmbush, aiLateAmbush, actReinforce, aiReinforce, MORALE_CAP, use, actCommand, actShoot, actCharge, shootTargets, aiCommand, aiShoot, aiCharge, canAmbush2, slotsLeft, RULES, FOREST, PLAINS, HEIGHTS, FIELD_NAME, FIELD_EN, UNIT, UNIT_EN, DECK_VALUES,
     power, resolveField, winnerOf, newGame, startRound, canPass, canAmbush,
     actDeploy, actAmbush, actPass, battle, supply, aiSupplyChoice, endRound, aiChoose, applyChoice };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.FL = API;
@@ -1296,10 +1298,16 @@ function SEQ(){return g&&['fpre','fpost','fres'].includes(g.phase)&&g.cur>=0;}
 function myW(ph){return g&&g.phase===ph&&g.wp===0&&!busy;}
 function seqDo(a){try{FL.seqAct(g,0,a);}catch(e){$('msg').textContent=e.message;return;} sel=null; after();}
 let seqKey='';
+// 流程 cut-in：每個時點只播一次（同時也是實體遊戲的流程教學）
+const STEP={end:['佈署結束','DEPLOYMENT OVER'],field:['之戰','BATTLE'],clash:['交戰','CLASH'],supply:['④ 整軍補給','SUPPLY']};
+let cutDone=new Set();
+function cut(key,t,sub,ms){ if(cutDone.has(key)) return false; cutDone.add(key); busy=true; render(); banner(t,sub,ms).then(()=>{busy=false;after();}); return true; }
+const FEN=['FOREST','PLAINS','HEIGHTS'];
 function after(){
   if(g.phase==='reinforce'||g.phase==='spring') openedBefore=true;
   if(g.events&&evIdx<g.events.length){ busy=true; render(); playEvents().then(()=>{busy=false;after();}); return; }
-  if(g.phase==='fpost'&&seqKey!=='p'+g.round+'_'+g.cur){ seqKey='p'+g.round+'_'+g.cur; busy=true; render(); banner(FL.FIELD_NAME[g.cur]+' 亮牌','',800).then(()=>{busy=false;after();}); return; }
+  if(['famb','fpre','fpost','fres'].includes(g.phase)&&cut('end'+g.round,STEP.end[0],'雙方都 pass｜接著依 森林 › 平原 › 高地 逐一亮牌交戰',1300)) return;
+  if(g.hold&&!busy){ FL.seqGo(g); after(); return; }
   render();
   if(g.phase==='deploy'&&g.turn===1){ busy=true; render(); setTimeout(aiStep,700); }
   else if(['command','shoot','charge','reinforce','precmd','lateamb','spring'].includes(g.phase)&&g.queue[0]===1){ busy=true; render(); setTimeout(aiGen,800); }
@@ -1334,11 +1342,14 @@ function aiStep(){
   const ch=FL.aiChoose(g,1); FL.applyChoice(g,1,ch); busy=false; after();
 }
 async function doBattle(){
+  busy=true;
+  const pre=!openedBefore;
+  if(pre) await banner(STEP.end[0],'雙方都 pass｜全線亮牌，依 森林 › 平原 › 高地 結算',1300);
   const snap=[0,1,2].map(f=>({c0:g.placed[0][f].slice(),c1:g.placed[1][f].slice()}));
   const res=FL.battle(g);
   res.forEach((r,f)=>{r.cards0=snap[f].c0;r.cards1=snap[f].c1;});
-  showRes=true; busy=true;
-  if(!openedBefore){ stage=0; flipNow=true; render(); flipNow=false; await banner('亮牌！','',900); }
+  showRes=true;
+  if(pre){ stage=0; flipNow=true; render(); flipNow=false; await sleep(900); }
   openedBefore=false;
   for(let k=1;k<=3;k++){ stage=k; render(); await sleep(1150); }
   stage=null; busy=false; render();
@@ -1370,12 +1381,12 @@ function startGame(){
   const fill=arr=>{const a=arr.slice(0,need);const rest=FL.FINAL.filter(k=>!a.includes(k));while(a.length<need)a.push(rest.splice(Math.floor(Math.random()*rest.length),1)[0]);return a;};
   if(need) mode='quick';
   const gens=need?[fill(myGens),fill(oppGens==='random'?[]:oppGens)]:null;
-  g=FL.newGame({difficulty:diff,mode,gens}); setModeText(); FL.startRound(g); g.roundFirst=g.first;
+  g=FL.newGame({difficulty:diff,mode,gens}); g.uiPause=true; setModeText(); FL.startRound(g); g.roundFirst=g.first;
   if(g.gen) g.log.push(`武將：你 ${gensOf(0).map(k=>FL.GENERALS[k].name).join('＋')}｜電腦 ${gensOf(1).map(k=>FL.GENERALS[k].name).join('＋')}；${ownerName(g.first)}先手，起始士氣 +1`);
   sel=null; ambMode=false; busy=false; showRes=false;
   g.log.push(`【${TIER[tier].n}｜${FL.MODES[mode].name}】`);
   g.log.push(`— 第 1 回合，擲硬幣：${ownerName(g.first)}先手 —`);
-  $('mStart').classList.remove('show'); document.body.classList.remove('title'); seen=new Set(); lastTf=[null,null,null]; logLen=0; evIdx=0; stage=null; openedBefore=false;
+  $('mStart').classList.remove('show'); document.body.classList.remove('title'); seen=new Set(); lastTf=[null,null,null]; logLen=0; evIdx=0; stage=null; openedBefore=false; cutDone=new Set();
   busy=true; render(); banner('第 1 回合',`先手：${ownerName(g.first)}（擲硬幣）`).then(()=>{busy=false;after();});
 }
 document.addEventListener('click',e=>{const c=e.target.getAttribute&&e.target.getAttribute('data-close'); if(c) $(c).classList.remove('show');});
@@ -1420,7 +1431,7 @@ $('oppPick').onclick=e=>{const v=e.target.dataset&&e.target.dataset.g; if(!v) re
 const _smt=setModeText; setModeText=function(){_smt(); setGenText();};
 setModeText();
 openStart();
-window.__game=()=>g;
+window.__game=()=>g; window.__busy=()=>busy;
 document.querySelectorAll('#genPick button[data-g]').forEach(b=>b.insertAdjacentHTML('afterbegin',clsImg(b.dataset.g,'red','bi')));
 document.querySelectorAll('#oppPick button[data-g]').forEach(b=>{if(b.dataset.g!=='random')b.insertAdjacentHTML('afterbegin',clsImg(b.dataset.g,'blue','bi'));});
 </script>
