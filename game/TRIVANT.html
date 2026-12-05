@@ -58,6 +58,7 @@ button.on{background:#e8d9a8;color:#2b2622;box-shadow:0 0 0 2px var(--gold) inse
 .tok .face{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 .tok .face.b{transform:rotateY(180deg)}
 .toktxt{font-size:12px;font-weight:900}
+.bar{flex-wrap:wrap;row-gap:4px}.bar .pill{white-space:nowrap}.topv{display:inline-flex;vertical-align:middle;margin-left:4px;outline:1.5px solid #ffd24a;border-radius:3px}.topv .card.mini{width:16px;height:23px;box-shadow:none}.topv .card.mini .num{font-size:9px}.topv .card.mini .fig{display:none}
 /* cards */
 .card{position:relative;border-radius:5px;overflow:hidden;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.5);flex:none}
 .card.s{width:34px;height:50px}
@@ -293,7 +294,7 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
   }
   const PASSIVE = {
     vanguard: { name: '戰勢', text: RULES.seq ? '你擊潰敵佔戰場時，士氣立刻 +1（每處各算一次）。' : '本回合你擊潰敵佔戰場時，士氣 +1。' },
-    archer: { name: '鷹眼', text: '對手的伏兵就位時，你可以看到那張牌。' },
+    archer: { name: '鷹眼', text: '對手的牌庫頂那張牌一律翻開，雙方都看得到（抽走後下一張也翻開；重洗後的新牌庫頂也一樣）。' },
     premarshal: { name: '大軍', text: '你在同一戰場參戰的牌達 3 張以上時，每張 +1。參戰＝本回合在場上結算的牌：派出的兵、就位的伏兵、殺出的伏兵、突入的主將、馳援的兵；本回合剛埋下（未就位）的伏兵不算。' },
     lateamb: null,
     reinforce: { name: '信念', text: RULES.seq ? '你佔領的戰場被擊潰時，士氣立刻 +1（每處各算一次）。' : '你佔領的戰場被擊潰時，士氣 +1（每處各算一次）。' },
@@ -451,7 +452,7 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
     if (g.passed[g.turn]) g.turn = 1 - g.turn;
     g.shown = {};
     g.seen = [{}, {}];
-    if (g.gen) for (const q of [0, 1]) if (hasGen(g, q, 'archer')) for (let f = 0; f < 3; f++) for (const x of g.placed[1 - q][f]) if (x.amb) g.seen[q][x.card.id] = true;
+    // 鷹眼（2026-12-05 改版）：不再偷看伏兵；改為對手的牌庫頂翻開（見 topVisible）
     if (g.gen) {
       g.cmd = [false, false]; g.siege = [false, false]; g.seize = [false, false]; g.preDone = [{}, {}]; g.cmdN = [0, 0]; g.tapped = [false, false]; g.fres = null; g.revealed = null; g.cur = -1;
       g.queue = [g.first, 1 - g.first].filter(p => canCmd(g, p));
@@ -978,9 +979,15 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
     rec(0, []);
     return [...out.values()];
   }
+  // 鷹眼：side 的牌庫頂是否公開（對手帶神弓時）
+  function topVisible(g, side) {
+    if (!g.gen || !hasGen(g, 1 - side, 'archer') || !g.deck[side].length) return null;
+    return g.deck[side][g.deck[side].length - 1];
+  }
   function unknownPool(g, me) {             // 對手（1-me）未公開牌的可能值
     const o = 1 - me; const DV = (g.deckVals && g.deckVals[o]) || g.deckValues || DECK_VALUES; const pool = DV.slice();
     for (const c of g.discard[o]) { const i = pool.indexOf(c.v); if (i >= 0) pool.splice(i, 1); }
+    { const t = topVisible(g, o); if (t) { const i = pool.indexOf(t.v); if (i >= 0) pool.splice(i, 1); } }   // 翻開的牌庫頂不在手上／場上
     return pool.length ? pool : DV.slice();
   }
   function aiChoose(g, me) {
@@ -1056,7 +1063,7 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
     else actPass(g, p);
   }
 
-  const API = { seqGo, seqAct, seqOpts, seqNext, aiSeq, unknownPool, PASSIVE, hasGen, actSpring, aiSpring, FINAL, MODES, GENERALS, actPreCommand, aiPreCommand, actLateAmbush, aiLateAmbush, actReinforce, aiReinforce, MORALE_CAP, use, actCommand, actShoot, actCharge, shootTargets, aiCommand, aiShoot, aiCharge, canAmbush2, slotsLeft, RULES, FOREST, PLAINS, HEIGHTS, FIELD_NAME, FIELD_EN, UNIT, UNIT_EN, DECK_VALUES,
+  const API = { topVisible, seqGo, seqAct, seqOpts, seqNext, aiSeq, unknownPool, PASSIVE, hasGen, actSpring, aiSpring, FINAL, MODES, GENERALS, actPreCommand, aiPreCommand, actLateAmbush, aiLateAmbush, actReinforce, aiReinforce, MORALE_CAP, use, actCommand, actShoot, actCharge, shootTargets, aiCommand, aiShoot, aiCharge, canAmbush2, slotsLeft, RULES, FOREST, PLAINS, HEIGHTS, FIELD_NAME, FIELD_EN, UNIT, UNIT_EN, DECK_VALUES,
     power, resolveField, winnerOf, newGame, startRound, canPass, canAmbush,
     actDeploy, actAmbush, actPass, battle, supply, aiSupplyChoice, endRound, aiChoose, applyChoice };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.FL = API;
@@ -1110,6 +1117,7 @@ function render(){
   $('oDisc').textContent=`棄牌 ${g.discard[1].length}`;
   $('mDeck').textContent=`牌庫 ${g.deck[0].length}`+(g.mode==='quick'?`（重洗 ${g.reshLeft[0]}）`:'');
   $('mDisc').textContent=`棄牌 ${g.discard[0].length}`;
+  for(const [id,side] of [['oDeck',1],['mDeck',0]]){ const t=FL.topVisible(g,side); if(t){ const w=document.createElement('span'); w.className='topv'; w.title='鷹眼：牌庫頂公開'; const c=cardEl(t,'s',side); c.classList.add('mini'); w.appendChild(c); $(id).appendChild(w);} }
   $('rnd').textContent=`第 ${g.round} 回合`;
   FL.use(g);
   for(const [p,id] of [[1,'oGen'],[0,'mGen']]){const el=$(id);
