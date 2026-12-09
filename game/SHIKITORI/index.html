@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SHIKITORI 色道取組12番</title>
+<meta name="description" content="SHIKITORI — 浮世繪風雙人心理博弈卡牌（偏愛色規則 v1.4）">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 開始畫面 -->
+  <section id="title" class="screen active">
+    <div class="title-art">
+      <img src="assets/g_r_4.webp" alt=""><img src="assets/g_p_4.webp" alt=""><img src="assets/g_y_4.webp" alt=""><img src="assets/g_b_4.webp" alt="">
+    </div>
+    <h1 class="logo">SHIKITORI</h1>
+    <div class="logo-sub">色道取組十二番</div>
+    <p class="tagline">雙人心理博弈・簾幕蓋牌裝扮・雪月花三座爭奪</p>
+    <div class="menu">
+      <button class="btn primary" data-start="ai">對戰電腦</button>
+      <button class="btn" data-start="hot">雙人同機</button>
+      <button class="btn ghost" data-open="rules">遊戲規則</button>
+    </div>
+    <div class="opt">
+      <span>規則：</span>
+      <label><input type="radio" name="rules" value="v16" checked> v1.6 試作</label>
+      <label><input type="radio" name="rules" value="v15b"> v1.5 試作二</label>
+      <label><input type="radio" name="rules" value="v15"> v1.5 試作</label>
+      <label><input type="radio" name="rules" value="v14"> v1.4</label>
+    </div>
+    <div class="opt tight">
+      <span>賽制：</span>
+      <label><input type="radio" name="fmt" value="single" checked> 單局</label>
+      <label><input type="radio" name="fmt" value="bo3"> 三番勝負</label>
+    </div>
+    <div class="opt tight">
+      <span>先手：</span>
+      <label><input type="radio" name="first" value="rand" checked> 隨機</label>
+      <label><input type="radio" name="first" value="0"> 我先</label>
+      <label><input type="radio" name="first" value="1"> 對方先</label>
+    </div>
+    <p class="ver">v1.6 試作：試作二＋每色 1 張雙色見習藝妓＋新破平<br>v1.5 試作二：v1.5 ＋ 星數一律相加，偏愛色藝妓、飾品各 +1<br>v1.5 試作：展示區 3 張・飾品 8 張開局全拿、不補牌<br>v1.4：展示區 2 張・飾品抽 3 張、每番補牌<br>三番勝負：先贏 2 局者勝，每局輪流先手・暫定美術</p>
+  </section>
+
+  <!-- 遊戲畫面 -->
+  <section id="game" class="screen">
+    <header class="bar">
+      <button class="icon" id="btnHome" title="回主選單">⌂</button>
+      <div class="bar-title">SHIKITORI</div>
+      <button class="icon" id="btnLog" title="紀錄">≡</button>
+      <button class="icon" data-open="rules" title="規則">?</button>
+    </header>
+
+    <div class="status">
+      <span id="turnInfo">第 1 番</span>
+      <span id="scoreInfo"></span>
+    </div>
+
+    <div class="player-strip top" id="stripTop"></div>
+
+    <div id="stages" class="stages"></div>
+
+    <div class="player-strip bottom" id="stripBottom"></div>
+
+    <div class="tray">
+      <div class="tray-group">
+        <div class="tray-label">展示區藝妓 <small id="gdeckCount"></small></div>
+        <div id="display" class="cards"></div>
+      </div>
+      <div class="tray-group">
+        <div class="tray-label">你的飾品 <small id="ddeckCount"></small></div>
+        <div id="hand" class="cards"></div>
+      </div>
+    </div>
+    <div id="hint" class="hint"></div>
+  </section>
+
+  <!-- 規則 -->
+  <div id="rules" class="modal">
+    <div class="sheet">
+      <button class="close" data-close>×</button>
+      <h2>SHIKITORI 遊戲規則 <small>v1.6 試作</small></h2>
+      <div class="note"><b>v1.6 新增</b><br>
+      ・<b>雙色見習</b>：每色有 1 張 1★ 藝妓同時屬於兩種顏色（和服是主色、背景是副色；舞台上的小卡會在右上角加色點提示副色）。撞衫時只要任一色與對手藝妓相同、且飾品同色就算撞；偏愛色任一色符合 +1（只算一次）。被翻為偏愛色標記時看主色。<br>
+      ・<b>舞台比較</b>：先比最高一組，相同改比該座<b>有效星數總和</b>，仍相同才平手。<br>
+      ・<b>全場破平</b>：三座有效星數總和 → 單組最高 → 先手勝。</div>
+      <div class="note"><b>試作二的改動</b>：展示區改為 <b>3 張</b>；飾品 8 張<b>開局全部拿在手上</b>（8 選 6），不再抽牌補牌；<b>星數一律相加</b>，偏愛色改為藝妓、飾品<b>各自 +1</b>。顏色只用在撞衫與偏愛色。標題畫面可切回 v1.5／v1.4 比較。</div>
+
+      <h3>目標</h3>
+      <p>兩位玩家輪流為藝妓搭配飾品、蓋牌送上三座舞台。<b>率先贏得 2 座舞台的人立即獲勝。</b></p>
+
+      <h3>配件（39 張）</h3>
+      <ul>
+        <li><b>藝妓 20 張</b>：紅・紫・金・青四色，每色 1★×2、2★×2、3★×1（共用）</li>
+        <li><b>飾品每人 8 張</b>：四色各 1★、3★ 一張</li>
+        <li><b>舞台 3 張</b>：雪之座・月之座・花之座</li>
+      </ul>
+
+      <h3>準備</h3>
+      <ol>
+        <li>從藝妓牌庫翻 3 張，正面朝上各放一座舞台旁，作為該舞台的<b>偏愛色</b>（只看顏色，這 3 張不再使用）。</li>
+        <li>再翻 3 張藝妓到展示區（v1.4 為 2 張）。</li>
+        <li>每人把自己的 8 張飾品全部拿在手上（v1.4 為洗勻後抽 3 張）。</li>
+      </ol>
+
+      <h3>每番流程（共 12 番，每人 6 手）</h3>
+      <ol>
+        <li><b>挑藝妓</b>：從展示區選 1 張（公開），立刻補 1 張。</li>
+        <li><b>配飾品登台</b>：從手牌選 1 張飾品，與藝妓組成一組，蓋牌放到任一舞台<b>自己這一側</b>。對手看得到藝妓，看不到飾品。</li>
+        <li><b>補牌</b>：v1.5 不補牌；v1.4 抽 1 張飾品補回 3 張。</li>
+      </ol>
+      <div class="note">
+        <b>登台限制</b>：每座最多 4 組（雙方合計），滿了立即揭幕，之後不可再放。每人每座最多 3 組；若第 12 番沒有合法位置，可無視此限制。
+      </div>
+
+      <h3>揭幕結算</h3>
+      <p><b>① 撞衫</b>：款式＝藝妓色＋飾品色（紅藝妓＋紫飾 ≠ 紫藝妓＋紅飾）。同一舞台上<b>雙方都有</b>的款式，全部作廢。自己的不互撞。</p>
+      <p><b>② 星等</b>：藝妓＋飾品<b>星數相加</b>（2～6★）。藝妓是該舞台偏愛色 <b>＋1★</b>、飾品是偏愛色再 <b>＋1★</b>（同為偏愛色最多 ＋2）。<br><small>v1.5／v1.4：同色相加、異色取較低者；任一張是偏愛色 ＋1。</small></p>
+      <p><b>③ 比較</b>：比雙方最高的有效組合，高者勝；相同再比第二高（沒有視為 0），依此類推。沒有任何有效組合的一方判負；雙方都沒有則平手。</p>
+
+      <h3>最終勝負</h3>
+      <p>先贏 2 座立即獲勝。三座都開完仍無人贏 2 座時，依序比：單組最高有效星等 → 有效星等總和 → 先手勝。破平不改變各舞台結果。</p>
+
+      <h3>三番勝負</h3>
+      <p>連打最多 3 局，先贏 2 局者勝，每局輪流先手。</p>
+
+      <h3>操作</h3>
+      <p>點展示區的藝妓、點手牌的飾品，可下注的舞台會發光，點舞台即登台。</p>
+    </div>
+  </div>
+
+  <!-- 紀錄 -->
+  <div id="logModal" class="modal">
+    <div class="sheet">
+      <button class="close" data-close>×</button>
+      <h2>對局紀錄</h2>
+      <ol id="logList" class="log"></ol>
+    </div>
+  </div>
+
+  <!-- 交接（雙人同機） -->
+  <div id="pass" class="modal pass">
+    <div class="sheet center">
+      <div class="pass-icon">🎴</div>
+      <h2 id="passTitle">輪到 乙</h2>
+      <p id="passMsg">請把裝置交給對方，避免偷看手牌。</p>
+      <button class="btn primary" id="passGo">我準備好了</button>
+    </div>
+  </div>
+
+  <!-- 結束 -->
+  <div id="end" class="modal">
+    <div class="sheet center">
+      <h2 id="endTitle"></h2>
+      <p id="endReason"></p>
+      <div id="endStages" class="end-stages"></div>
+      <div class="menu row">
+        <button class="btn primary" id="btnAgain">再來一局</button>
+        <button class="btn" id="btnView">看盤面</button>
+        <button class="btn ghost" id="btnMenu">主選單</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
