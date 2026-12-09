@@ -103,8 +103,9 @@ const cur = () => (S.first + S.t) % 2;
 const ownCount = (st, p) => st.combos.filter((x) => x.p === p).length;
 
 function legalStages(p) {
-  let res = [0, 1, 2].filter((i) => !S.stages[i].revealed && S.stages[i].combos.length < 4 && ownCount(S.stages[i], p) < 3);
-  if (!res.length) res = [0, 1, 2].filter((i) => !S.stages[i].revealed && S.stages[i].combos.length < 4);
+  const cap = S.rules.cap || 4;
+  let res = [0, 1, 2].filter((i) => !S.stages[i].revealed && S.stages[i].combos.length < cap && ownCount(S.stages[i], p) < 3);
+  if (!res.length) res = [0, 1, 2].filter((i) => !S.stages[i].revealed && S.stages[i].combos.length < cap);
   return res;
 }
 function log(s) { S.log.push(s); }
@@ -120,13 +121,21 @@ async function place(p, gi, di, si) {
   log(`第${S.t + 1}番 ${S.names[p]}：${cardLabel(g)}藝妓 → ${STAGES[si].name}`);
   S.selG = S.selD = null;
   render();
-  if (st.combos.length >= 4) {
+  if (st.combos.length >= (S.rules.cap || 4)) {
     await sleep(450);
     reveal(si);
   }
   S.t++;
   if (S.wins[0] >= 2 || S.wins[1] >= 2) return finish(S.wins[0] >= 2 ? 0 : 1, 'stage');
-  if (S.t >= 12) return finishTiebreak();
+  if (S.t >= 12) {
+    // 第 12 番結束：未揭幕的舞台依序揭幕
+    for (let i = 0; i < 3; i++) {
+      if (!S.stages[i].revealed) { await sleep(650); reveal(i); }
+    }
+    await sleep(300);
+    if (S.wins[0] >= 2 || S.wins[1] >= 2) return finish(S.wins[0] >= 2 ? 0 : 1, 'stage');
+    return finishTiebreak();
+  }
 }
 
 function reveal(si) {
@@ -224,7 +233,8 @@ function aiMove(p) {
         const combos = t === si ? view[t].concat([{ p, g, d }]) : view[t];
         const r = evalStage(combos, S.fav[t].c).res;
         const base = r < 0 ? 0.5 : r === p ? 1 : 0;
-        tot += 0.5 + (base - 0.5) * (combos.length / 4);
+        const cert = Math.max(combos.length / (S.rules.cap || 4), (S.t + 1) / 12);
+        tot += 0.5 + (base - 0.5) * Math.min(1, cert);
       }
       tot += 0.02 * comboVal(g, d, S.fav[si].c).v;
       score[ci] += tot;
@@ -318,7 +328,7 @@ function render(flipSi) {
       <div class="side top">${sideHTML(top)}</div>
       <div class="stage-head"><img class="art" src="${STAGES[si].img}" alt=""><div class="sname">${STAGES[si].name}</div>
         <div class="fav"><img src="${f.img}" alt="">偏愛<span class="dot ${f.c}"></span>${CNAME[f.c]}</div>
-        <div class="count">${st.combos.length}/4</div></div>
+        <div class="count">${st.combos.length}/${S.rules.cap || 4}</div></div>
       <div class="side bottom">${sideHTML(bottom)}</div>${res}</div>`;
   }).join('');
 
@@ -401,6 +411,7 @@ document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (
 
 let lastMode = 'ai', lastFirst = 'rand', lastRules = null, MATCH = null;
 const RULESETS = {
+  v17: { disp: 3, hand: 8, score: 'sum', dual: true, tb: 'sum', cap: 6, label: '規則 v1.7 試作（v1.6＋每座最多 6 組）' },
   v16: { disp: 3, hand: 8, score: 'sum', dual: true, tb: 'sum', label: '規則 v1.6 試作（試作二＋雙色見習＋新破平）' },
   v15b: { disp: 3, hand: 8, score: 'sum', label: '規則 v1.5 試作二（展示 3・飾品全拿・一律相加・偏愛色每張 +1）' },
   v15: { disp: 3, hand: 8, label: '規則 v1.5 試作（展示 3 張・飾品全拿）' },
