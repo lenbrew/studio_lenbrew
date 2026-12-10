@@ -135,3 +135,5 @@ b.match{color:var(--red);display:inline-block;margin-top:6px}
 .combo .c2tag{border-width:1.5px;right:4%;top:3%;width:34%}
 .c2tag.r{background:var(--c-r)}.c2tag.p{background:var(--c-p)}.c2tag.y{background:var(--c-y)}.c2tag.b{background:var(--c-b)}
 .combo.void .c2tag{filter:grayscale(1)}
+
+.sheet .small{font-size:12px;color:#6b5546;margin:4px 0}

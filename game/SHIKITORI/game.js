@@ -31,6 +31,8 @@ function geishaDeck(dual) {
   return d;
 }
 const gColors = (g) => (g.c2 ? [g.c, g.c2] : [g.c]);
+// 舞台偏愛色：v1.8 起，偏愛色標記牌上的所有顏色都算
+const favOf = (si) => (S.rules.dualFav ? gColors(S.fav[si]) : [S.fav[si].c]);
 const gTag = (g) => (g.c2 ? `<i class="c2tag ${g.c2}" title="雙色：${CNAME[g.c]}＋${CNAME[g.c2]}"></i>` : '');
 function decoDeck(p) {
   const d = [];
@@ -41,13 +43,14 @@ const cardLabel = (x) => `${CNAME[x.c]}${x.c2 ? CNAME[x.c2] : ''}${x.s}★`;
 
 /* ---------- 規則核心 ---------- */
 function comboVal(g, d, favColor) {
+  const F = Array.isArray(favColor) ? favColor : [favColor];
   if (S && S.rules.score === 'sum') {
-    // v1.5 試作二：一律相加；偏愛色藝妓、飾品各自 +1
-    const fav = (gColors(g).includes(favColor) ? 1 : 0) + (d.c === favColor ? 1 : 0);
+    // 一律相加；藝妓（任一色）是偏愛色 +1、飾品是偏愛色 +1
+    const fav = (gColors(g).some((c) => F.includes(c)) ? 1 : 0) + (F.includes(d.c) ? 1 : 0);
     return { v: g.s + d.s + fav, fav };
   }
   const v = g.c === d.c ? g.s + d.s : Math.min(g.s, d.s);
-  const fav = favColor && (g.c === favColor || d.c === favColor) ? 1 : 0;
+  const fav = F.some((c) => c === g.c || c === d.c) ? 1 : 0;
   return { v: v + fav, fav };
 }
 function evalStage(combos, favColor) {
@@ -97,7 +100,7 @@ function newGame(mode, firstOpt, rules) {
   };
   S.viewer = mode === 'hot' ? cur() : 0;
   log(`${rules.label}${MATCH ? `・三番勝負第 ${MATCH.game} 局` : ''}`);
-  log(`開局：偏愛色 ${S.fav.map((f, i) => `${STAGES[i].name}${CNAME[f.c]}`).join('、')}；${S.names[first]}先手`);
+  log(`開局：偏愛色 ${S.fav.map((f, i) => `${STAGES[i].name}${favOf(i).map((c) => CNAME[c]).join('')}`).join('、')}；${S.names[first]}先手`);
 }
 const cur = () => (S.first + S.t) % 2;
 const ownCount = (st, p) => st.combos.filter((x) => x.p === p).length;
@@ -141,7 +144,7 @@ async function place(p, gi, di, si) {
 function reveal(si) {
   const st = S.stages[si];
   st.revealed = true;
-  st.eval = evalStage(st.combos, S.fav[si].c);
+  st.eval = evalStage(st.combos, favOf(si));
   st.result = st.eval.res;
   if (st.result >= 0) S.wins[st.result]++;
   const v = st.eval.vals;
@@ -216,8 +219,8 @@ function aiMove(p) {
     let pool = decoDeck(o).filter((d) => !known.has(d.c + d.s));
     const assign = {};
     shuffle(hidden.slice()).forEach((h) => {
-      const fav = S.fav[h.si].c;
-      const w = pool.map((d) => (d.c === h.g.c ? 3 : 1) * (d.c === fav ? 1.4 : 1) * (d.s === 3 ? 1.2 : 1));
+      const fav = favOf(h.si);
+      const w = pool.map((d) => (d.c === h.g.c ? 3 : 1) * (fav.includes(d.c) ? 1.4 : 1) * (d.s === 3 ? 1.2 : 1));
       let x = Math.random() * w.reduce((a, b) => a + b, 0), j = 0;
       for (; j < w.length - 1; j++) { x -= w[j]; if (x <= 0) break; }
       assign[h.si + ':' + h.idx] = pool[j];
@@ -231,12 +234,12 @@ function aiMove(p) {
         const st = S.stages[t];
         if (st.revealed) { tot += st.result < 0 ? 0.5 : st.result === p ? 1 : 0; continue; }
         const combos = t === si ? view[t].concat([{ p, g, d }]) : view[t];
-        const r = evalStage(combos, S.fav[t].c).res;
+        const r = evalStage(combos, favOf(t)).res;
         const base = r < 0 ? 0.5 : r === p ? 1 : 0;
         const cert = Math.max(combos.length / (S.rules.cap || 4), (S.t + 1) / 12);
         tot += 0.5 + (base - 0.5) * Math.min(1, cert);
       }
-      tot += 0.02 * comboVal(g, d, S.fav[si].c).v;
+      tot += 0.02 * comboVal(g, d, favOf(si)).v;
       score[ci] += tot;
     });
   }
@@ -295,7 +298,7 @@ function comboHTML(x, st, si, idx, viewer) {
     if (dt.void) cls += ' void';
     else badge = `<span class="v${dt.fav ? ' vf' : ''}">${dt.v}★</span>`;
   } else if (mine) {
-    const cv = comboVal(x.g, x.d, S.fav[si].c);
+    const cv = comboVal(x.g, x.d, favOf(si));
     badge = `<span class="v${cv.fav ? ' vf' : ''}">${cv.v}★</span>`;
   }
   if (S.lastPlaced && S.lastPlaced.si === si && S.lastPlaced.idx === idx) cls += ' new';
@@ -327,7 +330,7 @@ function render(flipSi) {
     return `<div class="stage${legal.includes(si) ? ' legal' : ''}${st.revealed ? ' revealed' : ''}${flipSi === si ? ' flip' : ''}" data-si="${si}">
       <div class="side top">${sideHTML(top)}</div>
       <div class="stage-head"><img class="art" src="${STAGES[si].img}" alt=""><div class="sname">${STAGES[si].name}</div>
-        <div class="fav"><img src="${f.img}" alt="">偏愛<span class="dot ${f.c}"></span>${CNAME[f.c]}</div>
+        <div class="fav"><img src="${f.img}" alt="">偏愛${favOf(si).map((c) => `<span class="dot ${c}"></span>${CNAME[c]}`).join('')}</div>
         <div class="count">${st.combos.length}/${S.rules.cap || 4}</div></div>
       <div class="side bottom">${sideHTML(bottom)}</div>${res}</div>`;
   }).join('');
@@ -357,7 +360,7 @@ function render(flipSi) {
       const g = S.display[S.selG], d = S.hand[p][S.selD];
       const same = g.c === d.c;
       const sumMode = S.rules.score === 'sum';
-      const favs = [0, 1, 2].filter((i) => legal.includes(i)).map((i) => `${STAGES[i].name.slice(0, 1)}${comboVal(g, d, S.fav[i].c).v}★`).join('・');
+      const favs = [0, 1, 2].filter((i) => legal.includes(i)).map((i) => `${STAGES[i].name.slice(0, 1)}${comboVal(g, d, favOf(i)).v}★`).join('・');
       hint = `${cardLabel(g)}＋${cardLabel(d)}（${sumMode ? '星數相加' : same ? '同色相加' : '異色取低'}）→ 點舞台登台：${favs}`;
     }
   }
@@ -411,6 +414,7 @@ document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (
 
 let lastMode = 'ai', lastFirst = 'rand', lastRules = null, MATCH = null;
 const RULESETS = {
+  v18: { disp: 3, hand: 8, score: 'sum', dual: true, tb: 'sum', cap: 6, dualFav: true, label: '規則 v1.8（v1.7＋雙色偏愛色）' },
   v17: { disp: 3, hand: 8, score: 'sum', dual: true, tb: 'sum', cap: 6, label: '規則 v1.7 試作（v1.6＋每座最多 6 組）' },
   v16: { disp: 3, hand: 8, score: 'sum', dual: true, tb: 'sum', label: '規則 v1.6 試作（試作二＋雙色見習＋新破平）' },
   v15b: { disp: 3, hand: 8, score: 'sum', label: '規則 v1.5 試作二（展示 3・飾品全拿・一律相加・偏愛色每張 +1）' },
@@ -428,7 +432,7 @@ function startGame(mode, first, rules, format) {
   busy = false;
   showScreen('game');
   render();
-  toast(`偏愛色：${S.fav.map((f, i) => STAGES[i].name.slice(0, 1) + CNAME[f.c]).join('・')}｜${S.names[S.first]}先手`);
+  toast(`偏愛色：${S.fav.map((f, i) => STAGES[i].name.slice(0, 1) + favOf(i).map((c) => CNAME[c]).join('')).join('・')}｜${S.names[S.first]}先手`);
   if (mode === 'hot') { S.viewer = -2; }
   nextTurn();
 }
@@ -444,4 +448,4 @@ $('#btnView').onclick = () => { $('#end').classList.remove('open'); };
 $('#btnMenu').onclick = () => { $('#end').classList.remove('open'); S = null; showScreen('title'); };
 
 // 測試用：暴露給自動測試
-window.__shiki = { get S() { return S; }, aiMove, legalStages, evalStage, cur, startGame, tryPlace };
+window.__shiki = { get S() { return S; }, aiMove, legalStages, evalStage, cur, startGame, tryPlace, comboVal, favOf };
