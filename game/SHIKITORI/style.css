@@ -137,3 +137,34 @@ b.match{color:var(--red);display:inline-block;margin-top:6px}
 .combo.void .c2tag{filter:grayscale(1)}
 
 .sheet .small{font-size:12px;color:#6b5546;margin:4px 0}
+
+/* v1.8.1 終演揭幕轉場 */
+.curtain{position:fixed;inset:0;z-index:70;pointer-events:none;display:none;overflow:hidden}
+.curtain.show{display:block;pointer-events:auto}
+.curtain .cl,.curtain .cr{position:absolute;top:0;bottom:0;width:51%;
+  background:#8e1b1b repeating-linear-gradient(90deg,#0000 0 22px,#00000030 22px 26px,#ffffff10 26px 30px,#0000 30px 44px);
+  box-shadow:inset 0 -30px 40px #0006;transition:transform .7s cubic-bezier(.7,0,.3,1)}
+.curtain .cl{left:0;transform:translateX(-102%);border-right:3px solid var(--gold)}
+.curtain .cr{right:0;transform:translateX(102%);border-left:3px solid var(--gold)}
+.curtain.close .cl,.curtain.close .cr{transform:none}
+.curtain .ctext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff3d6;opacity:0;transition:opacity .35s;text-shadow:0 2px 8px #000a;font-family:"Noto Serif TC","Noto Serif CJK TC",serif}
+.curtain.text .ctext{opacity:1}
+.curtain .cmain{font-size:18px;letter-spacing:6px}
+.curtain .cline{width:0;height:2px;background:var(--gold);margin:10px 0;transition:width .6s .1s}
+.curtain.text .cline{width:160px}
+.curtain .cbig{font-size:52px;font-weight:900;letter-spacing:14px;color:#ffe9a8;transform:scale(1.4);opacity:0;transition:.45s .15s}
+.curtain.text .cbig{transform:none;opacity:1}
+.curtain .csub{font-size:13px;margin-top:10px;letter-spacing:2px;opacity:.85;font-family:inherit}
+.stages.spotlight .stage{transition:filter .4s,opacity .4s,transform .4s}
+.stages.spotlight .stage:not(.focus){filter:brightness(.55) saturate(.6);opacity:.75}
+.stages.spotlight .stage.focus{transform:scale(1.03);z-index:3;box-shadow:0 0 0 3px var(--gold),0 0 22px #c9a227aa}
+.stage .banner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2a211cb8;border-radius:inherit;color:#ffe9a8;z-index:5;animation:bannerIn .45s ease-out;font-family:"Noto Serif TC","Noto Serif CJK TC",serif}
+.stage .banner span{font-size:20px;font-weight:900;letter-spacing:4px}
+.stage .banner small{font-size:13px;letter-spacing:8px;color:#fff;margin-top:2px}
+@keyframes bannerIn{from{opacity:0;transform:scale(1.15)}}
+.stage.flip .combo.void::after{animation:voidIn .4s .65s both}
+@keyframes voidIn{from{opacity:0;transform:scale(2.2)}}
+.stage.flip .combo .v{animation:vIn .3s .55s both}
+@keyframes vIn{from{opacity:0;transform:scale(.3)}}
+.stage.flip .result span{animation:stamp .45s 1.05s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(2.6)}}

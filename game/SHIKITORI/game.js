@@ -126,19 +126,65 @@ async function place(p, gi, di, si) {
   render();
   if (st.combos.length >= (S.rules.cap || 4)) {
     await sleep(450);
-    reveal(si);
+    await revealSeq(si, false);
   }
   S.t++;
   if (S.wins[0] >= 2 || S.wins[1] >= 2) return finish(S.wins[0] >= 2 ? 0 : 1, 'stage');
   if (S.t >= 12) {
-    // 第 12 番結束：未揭幕的舞台依序揭幕
-    for (let i = 0; i < 3; i++) {
-      if (!S.stages[i].revealed) { await sleep(650); reveal(i); }
+    // 第 12 番結束：終演轉場 → 未揭幕的舞台逐座揭幕
+    const left = [0, 1, 2].filter((i) => !S.stages[i].revealed);
+    S.finale = true; S.skip = false;
+    if (S.mode === 'hot') S.viewer = -1;
+    render();
+    await sleep(500);
+    const G = S;
+    if (left.length) await curtain(left.length);
+    for (const i of left) {
+      if (S !== G) return;
+      await revealSeq(i, true);
+      if (S !== G) return;
+      if (S.wins[0] >= 2 || S.wins[1] >= 2) break;
     }
-    await sleep(300);
+    S.focus = null; render();
+    await wait(500);
+    if (S !== G) return;
+    S.finale = false;
     if (S.wins[0] >= 2 || S.wins[1] >= 2) return finish(S.wins[0] >= 2 ? 0 : 1, 'stage');
     return finishTiebreak();
   }
+}
+
+/* ---------- 揭幕轉場 ---------- */
+// 可點畫面加速：S.skip 為真時等待縮短
+const wait = (ms) => sleep(S && S.skip ? Math.min(ms, 120) : ms);
+
+async function curtain(n) {
+  const el = $('#curtain');
+  $('#curtainSub').textContent = n >= 3 ? '三座舞台，依序揭幕' : `剩下 ${n} 座舞台，依序揭幕`;
+  el.className = 'curtain show';
+  await sleep(30);
+  el.classList.add('close');
+  await wait(750);
+  el.classList.add('text');
+  await wait(1300);
+  el.classList.remove('text', 'close');
+  await wait(750);
+  el.className = 'curtain';
+}
+
+async function revealSeq(si, finale) {
+  const G = S;
+  S.focus = si; S.banner = si;
+  render();
+  const node = document.querySelector(`.stage[data-si="${si}"]`);
+  if (node && node.scrollIntoView) node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  await wait(finale ? 1000 : 700);
+  if (S !== G) return;
+  S.banner = null;
+  reveal(si);
+  await wait(finale ? 1900 : 1300);
+  if (S !== G) return;
+  if (!finale) { S.focus = null; render(); }
 }
 
 function reveal(si) {
@@ -175,7 +221,7 @@ function finish(w, reason) {
   if (reason === 'stage') reason = S.t < 12 ? `率先拿下 2 座舞台（第 ${S.t} 番提前結束）` : `贏得較多舞台（${S.wins[w]} 比 ${S.wins[1 - w]}）`;
   log(`結果：${S.names[w]}獲勝 — ${reason}`);
   // 揭露所有未揭幕舞台的牌（只顯示，不結算）
-  S.viewAll = true;
+  S.viewAll = true; S.focus = null; S.finale = false;
   render();
   const title = S.mode === 'ai' ? (w === 0 ? '🎉 你贏了！' : '電腦獲勝') : `🎉 ${S.names[w]} 獲勝！`;
   $('#endTitle').textContent = title;
@@ -197,7 +243,7 @@ function finish(w, reason) {
     } else { again = `下一局（第 ${MATCH.game + 1} 局）`; }
   }
   $('#btnAgain').textContent = again;
-  setTimeout(() => openModal('end'), 700);
+  setTimeout(() => openModal('end'), S.t >= 12 ? 1100 : 900);
 }
 
 /* ---------- AI ---------- */
@@ -315,24 +361,25 @@ function render(flipSi) {
   const top = 1 - bottom;
   const legal = (!S.over && !busy && viewer === p && S.selG != null && S.selD != null) ? legalStages(p) : [];
 
-  $('#turnInfo').innerHTML = S.over ? '<b>對局結束</b>' : `第 <b>${Math.min(S.t + 1, 12)}</b> / 12 番・${S.names[p]}的回合`;
+  $('#turnInfo').innerHTML = S.over ? '<b>對局結束</b>' : S.finale ? '<b>終演・揭幕</b>' : `第 <b>${Math.min(S.t + 1, 12)}</b> / 12 番・${S.names[p]}的回合`;
   $('#scoreInfo').innerHTML = (MATCH ? `<span class="mtag">三番勝負 第${MATCH.game}局 ${MATCH.wins[0]}:${MATCH.wins[1]}</span> ` : '') + `舞台 ${S.names[0]} <b>${S.wins[0]}</b> : <b>${S.wins[1]}</b> ${S.names[1]}`;
 
-  const strip = (q) => `<span class="name">${S.names[q]}${q === S.first ? '（先手）' : ''}</span>${!S.over && q === p ? '<span class="turnmark">行動中</span>' : ''}<span class="wins">贏 ${S.wins[q]} 座</span><span class="backs" title="手牌 ${S.hand[q].length}・牌庫 ${S.ddeck[q].length}">${'<i></i>'.repeat(S.hand[q].length)}</span>`;
+  const strip = (q) => `<span class="name">${S.names[q]}${q === S.first ? '（先手）' : ''}</span>${!S.over && !S.finale && q === p ? '<span class="turnmark">行動中</span>' : ''}<span class="wins">贏 ${S.wins[q]} 座</span><span class="backs" title="手牌 ${S.hand[q].length}・牌庫 ${S.ddeck[q].length}">${'<i></i>'.repeat(S.hand[q].length)}</span>`;
   $('#stripTop').innerHTML = strip(top);
   $('#stripBottom').innerHTML = strip(bottom);
 
+  $('#stages').classList.toggle('spotlight', S.focus != null);
   $('#stages').innerHTML = S.stages.map((st, si) => {
     const sideHTML = (q) => st.combos.map((x, idx) => (x.p === q ? comboHTML(x, st, si, idx, viewer) : '')).join('');
     let res = '';
     if (st.revealed) res = `<div class="result"><span class="${st.result < 0 ? 'tie' : ''}">${st.result < 0 ? '平手' : S.names[st.result] + ' 勝'}</span></div>`;
     const f = S.fav[si];
-    return `<div class="stage${legal.includes(si) ? ' legal' : ''}${st.revealed ? ' revealed' : ''}${flipSi === si ? ' flip' : ''}" data-si="${si}">
+    return `<div class="stage${legal.includes(si) ? ' legal' : ''}${st.revealed ? ' revealed' : ''}${flipSi === si ? ' flip' : ''}${S.focus === si ? ' focus' : ''}" data-si="${si}">
       <div class="side top">${sideHTML(top)}</div>
       <div class="stage-head"><img class="art" src="${STAGES[si].img}" alt=""><div class="sname">${STAGES[si].name}</div>
         <div class="fav"><img src="${f.img}" alt="">偏愛${favOf(si).map((c) => `<span class="dot ${c}"></span>${CNAME[c]}`).join('')}</div>
         <div class="count">${st.combos.length}/${S.rules.cap || 4}</div></div>
-      <div class="side bottom">${sideHTML(bottom)}</div>${res}</div>`;
+      <div class="side bottom">${sideHTML(bottom)}</div>${res}${S.banner === si ? `<div class="banner"><span>${STAGES[si].name}</span><small>揭幕</small></div>` : ''}</div>`;
   }).join('');
 
   const myTurn = !S.over && !busy && viewer === p;
@@ -351,6 +398,7 @@ function render(flipSi) {
 
   let hint = '';
   if (S.over) hint = '對局結束。可點右上 ≡ 看完整紀錄。';
+  else if (S.finale) hint = '十二番結束，<b>揭幕中</b>…（點畫面可加速）';
   else if (busy && S.mode === 'ai' && p === 1) hint = '電腦思考中…';
   else if (myTurn) {
     if (S.selG == null && S.selD == null) hint = '① 點一張<b>展示區藝妓</b>　② 點一張<b>飾品</b>　③ 點發光的舞台';
@@ -378,6 +426,7 @@ function toast(msg) {
 }
 
 document.addEventListener('click', (e) => {
+  if (S && S.finale) { S.skip = true; return; }
   const t = e.target.closest('[data-start],[data-open],[data-close],[data-g],[data-d],.stage');
   if (!t) return;
   if (t.dataset.start) {
