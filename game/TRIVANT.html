@@ -254,7 +254,7 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
   const MORALE_CAP = 5;
   const GENERALS = {
     vanguard: { name: '龍騎', type: '突入', timing: '亮牌前', cost: 4, power: 3,
-      text: '雙方都 pass 後、亮牌前：主將加入一處戰場，戰力 3（無兵種，不吃地形效果）。結算後進棄牌堆，洗牌後抽到才回到你面前（抽到時再補抽一張）。' },
+      text: '雙方都 pass 後、亮牌前：主將加入一處戰場，戰力 3（無兵種，不吃地形效果）。結算後主將回到待機區，士氣夠就能再次突入（每回合最多一次）。' },
     archer: { name: '神弓', type: '狙擊', timing: '亮牌前', cost: 2, range: 2,
       text: '雙方都 pass 後、亮牌前：指定對手一張蓋牌翻開，戰力 2 以下就撤退（進棄牌堆）；沒射中的那張維持翻開。' },
     marshal: { name: '統帥', type: '號令', timing: '佈署前', cost: 3,
@@ -284,7 +284,7 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
   const EN = { vanguard: 'DRAGOON', archer: 'BOWMASTER', marshal: 'WARLORD', premarshal: 'WARLORD', reinforce: 'CLERIC', siege: 'SIEGEBREAKER', seize: 'SIEGEBREAKER', preseize: 'SIEGEBREAKER', presiege: 'SIEGEBREAKER', lateamb: 'SHADOWBLADE', spring: 'SHADOWBLADE', ambusher: 'SHADOWBLADE' };
   for (const k in EN) GENERALS[k].en = EN[k];
   if (RULES.seq) {
-    Object.assign(GENERALS.vanguard, { timing: '亮牌前', text: '當前戰場亮牌前：主將加入這處戰場，戰力 3（無兵種，不吃地形效果，但吃號令）。結算後進棄牌堆，洗牌後抽到才回到你面前（抽到時再補抽一張）。' });
+    Object.assign(GENERALS.vanguard, { timing: '亮牌前', text: '當前戰場亮牌前：主將加入這處戰場，戰力 3（無兵種，不吃地形效果，但吃號令）。結算後主將回到待機區，士氣夠就能再次突入（每回合最多一次）。' });
     Object.assign(GENERALS.archer, { timing: '亮牌前', text: '當前戰場亮牌前：翻開對手在這處戰場的一張蓋牌，戰力 2 以下就撤退（進棄牌堆）；沒射中的那張維持翻開。士氣夠可以連發。' });
     Object.assign(GENERALS.premarshal, { timing: '亮牌前', text: '任一戰場亮牌前：這處戰場和之後的戰場，你每張出戰的牌（含主將）+1。士氣夠可以連發，效果疊加。' });
     Object.assign(GENERALS.lateamb, { type: '多伏', timing: '佈署結束', tap: true, text: '雙方都 pass 後、開始逐戰場結算前：從手牌在任一戰場多埋 1 張伏兵（不算出牌數；未就位的伏兵最多 2 張）。' });
@@ -736,7 +736,7 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
       res.push({ f, p0: r.p0, p1: r.p1, det0: d0.det, det1: d1.det, before: prev[f], after: r.now, text });
       g.owner[f] = r.now;
     }
-    for (const p of [0, 1]) for (let f = 0; f < 3; f++) for (const x of g.placed[p][f]) g.discard[p].push(x.card);
+    for (const p of [0, 1]) for (let f = 0; f < 3; f++) for (const x of g.placed[p][f]) { if (x.card.isGen) g.genReady[p] = true; else g.discard[p].push(x.card); }   // 主將結算後回待機區（2026-12-13）
     g.lastBattle = res;
     if (g.gen) for (const q of [0, 1]) if (hasGen(g, q, 'vanguard') && [0, 1, 2].some(f => prev[f] === 1 - q && g.owner[f] !== 1 - q)) { g.mor[q] = Math.min(MORALE_CAP, g.mor[q] + 1); g.passive = g.passive || []; g.passive.push({ p: q, k: 'vanguard' }); log(g, `${q === 0 ? '你' : '電腦'}的龍騎「戰勢」：士氣 +1`); }
     if (g.gen) for (const q of [0, 1]) if (hasGen(g, q, 'reinforce')) for (let f = 0; f < 3; f++) if (prev[f] === q && g.owner[f] !== q) { g.mor[q] = Math.min(MORALE_CAP, g.mor[q] + 1); g.passive = g.passive || []; g.passive.push({ p: q, k: 'reinforce' }); log(g, `${q === 0 ? '你' : '電腦'}的神官「信念」：${FIELD_NAME[f]}失守，士氣 +1`); }
@@ -911,7 +911,7 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
   function seqNext(g) {
     if (g.phase !== 'fres') return;
     if (g.cur < 2) { g.cur++; seqOpen(g, 'fpre'); return; }
-    for (const p of [0, 1]) for (let f = 0; f < 3; f++) for (const x of g.placed[p][f]) g.discard[p].push(x.card);
+    for (const p of [0, 1]) for (let f = 0; f < 3; f++) for (const x of g.placed[p][f]) { if (x.card.isGen) g.genReady[p] = true; else g.discard[p].push(x.card); }   // 主將結算後回待機區（2026-12-13）
     g.lastBattle = g.fres;
     const w = winnerOf(g.seqPrev, g.owner);
     g.cmdN = [0, 0];
