@@ -1193,8 +1193,8 @@ function render(){
       const opened=g.phase==='reinforce'||g.phase==='spring'||!!(g.revealed&&g.revealed[f]);
       for(const x of cs){
         const pub=x.card.isGen||(g.shown&&g.shown[x.card.id])||(side===1&&g.seen&&g.seen[0]&&g.seen[0][x.card.id]);
-        const el=cardEl(x.card,'s',side,{back:side===1&&!res&&!opened&&!pub,amb:x.amb});
-        if(res&&flipNow&&side===1&&!pub){el.classList.add('flip');el.style.animationDelay=(f*120+Math.random()*80)+'ms';}
+        const el=cardEl(x.card,'s',side,{back:!res&&!opened&&!pub,amb:x.amb});   // 2026-12-21：自己派出的牌也蓋著
+        if(res&&flipNow&&!pub){el.classList.add('flip');el.style.animationDelay=(f*120+Math.random()*80)+'ms';}
         const key=String(x.card.id); if(!res&&!seen.has(key)){seen.add(key);el.classList.add('enter');}
         if(pub&&!x.card.isGen&&!res) el.classList.add('shown');
         if(side===1&&!res&&myW('fpre')&&f===g.cur&&!(x.card.isGen||(g.shown&&g.shown[x.card.id]))&&FL.seqOpts(g,0).some(a=>a.k==='shoot'&&a.id===x.card.id)){el.classList.add('shoot');el.onclick=(e)=>{e.stopPropagation();seqDo({k:'shoot',id:x.card.id});};}
@@ -1208,8 +1208,8 @@ function render(){
       else if(side===1&&g.placed[1][f].length) pw.textContent=`${g.placed[1][f].length} 張`;
       const det=shown&&(side===0?res.det0:res.det1).length?(()=>{const d=document.createElement('div');d.className='det '+(side===1?'b':'r')+(stage!=null&&f===stage-1?' fade':'');d.textContent=(side===0?res.det0:res.det1).join('・');return d;})():null;
       let pe=null;
-      if(g.pend[side]&&g.pend[side].f===f){pe=cardEl(side===0?g.pend[0].card:null,'s',side,{back:side===1,amb:true});pe.classList.add('pend');}
-      let pe2=null; if(g.pend2&&g.pend2[side]&&g.pend2[side].f===f){pe2=cardEl(side===0?g.pend2[0].card:null,'s',side,{back:side===1,amb:true});pe2.classList.add('pend');}
+      if(g.pend[side]&&g.pend[side].f===f){pe=cardEl(side===0?g.pend[0].card:null,'s',side,{back:true,amb:true});pe.classList.add('pend');}
+      let pe2=null; if(g.pend2&&g.pend2[side]&&g.pend2[side].f===f){pe2=cardEl(side===0?g.pend2[0].card:null,'s',side,{back:true,amb:true});pe2.classList.add('pend');}
       if(g.siege&&g.siege[side]&&!res&&g.ownerAtStart[f]===1-side){const t=document.createElement('div');t.className='cmdtag';t.textContent='破城 +2';if(side===1)L.appendChild(t);else setTimeout(()=>L.appendChild(t));}
       if(g.seize&&g.seize[side]&&!res&&g.ownerAtStart[f]===1-side){const t=document.createElement('div');t.className='cmdtag';t.textContent='破陣';if(side===1)L.appendChild(t);else setTimeout(()=>L.appendChild(t));}
       if(g.cmdN&&g.cmdN[side]&&!res){const t=document.createElement('div');t.className='cmdtag';t.textContent='號令 +'+g.cmdN[side];if(side===1)L.appendChild(t);else setTimeout(()=>L.appendChild(t));}
