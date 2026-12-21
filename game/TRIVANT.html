@@ -974,7 +974,8 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
       const now = g.owner.slice();
       for (let f = cur; f < 3; f++) now[f] = resolveField(f, st[0][f], st[1][f], g.seqPrev[f]).now;
       g.cmdN = save.slice();
-      const w = winnerOf(g.seqPrev, now);
+      let w = winnerOf(g.seqPrev, now);
+      if (w === -1 && _endOn(g, p) && [0, 1].some(q => noRefill(g, q) && g.hand[q].length === 0)) w = exhWinner(now);
       tot += now.filter(x => x === p).length - now.filter(x => x === o).length + (w === p ? 20 : w === o ? -20 : 0);
     }
     g.cmdN = save;
@@ -1001,6 +1002,10 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
 
   // ===== AI =====
   const DIFF = { easy: { ns: 3, noise: 1.2 }, normal: { ns: 10, noise: 0.05 }, hard: { ns: 24, noise: 0 } };
+  // 終局判斷（2026-12-21）：這回合結束後有人牌打光時，改用「佔領數 → 高地 → 平原 → 森林」評分；簡單模式不用
+  function exhWinner(now) { const n0 = now.filter(x => x === 0).length, n1 = now.filter(x => x === 1).length; if (n0 !== n1) return n0 > n1 ? 0 : 1; for (const f of [2, 1, 0]) if (now[f] !== -1) return now[f]; return -1; }
+  function noRefill(g, q) { return g.deck[q].length === 0 && !(g.reshLeft && g.reshLeft[q] > 0); }
+  function _endOn(g, p) { return g.endAI ? !!g.endAI[p] : g.difficulty !== 'easy'; }
   function plans(hand, k) {
     const out = new Map(); out.set('||', [[], [], []]);
     const n = hand.length;
@@ -1061,7 +1066,7 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
       for (let f = 0; f < 3; f++) for (const x of g.placed[o][f]) od[f].push(known(g, me, x.card.id) ? { v: x.card.v, amb: x.amb } : { v: pick(), amb: x.amb });
       const m = Math.floor(rnd() * (oppLeft + 1));
       for (let i = 0; i < m; i++) od[Math.floor(rnd() * 3)].push({ v: pick(), amb: false });
-      samples.push(od);
+      od.m = m; samples.push(od);
     }
     const mine = [0, 1, 2].map(f => g.placed[me][f].map(x => ({ v: x.card.v, amb: x.amb, gp: x.card.gp, gname: x.card.gname })));
     let best = null, bs = -1e9;
@@ -1074,7 +1079,8 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
           const c0 = me === 0 ? a : od[f], c1 = me === 0 ? od[f] : a;
           now.push(resolveField(f, c0, c1, prev[f]).now);
         }
-        const w = winnerOf(prev, now);
+        let w = winnerOf(prev, now);
+        if (w === -1 && _endOn(g, me)) { const myLeft = hand.length - p.reduce((t, a) => t + a.length, 0), opLeft = g.hand[o].length - (od.m || 0); if ((noRefill(g, me) && myLeft === 0) || (noRefill(g, o) && opLeft === 0)) w = exhWinner(now); }
         s += now.filter(x => x === me).length - now.filter(x => x === o).length + (w === me ? 20 : w === o ? -20 : 0);
       }
       s /= samples.length;
