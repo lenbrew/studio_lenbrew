@@ -627,7 +627,48 @@ img.cls,img.bi,img.gi{object-fit:contain;flex:none;border-radius:0!important;dis
     }
     popQueue(g);
   }
+  // 佈署結束後、逐戰場結算前：抽樣估計三處的結果（影刃多伏用，2026-12-21）
+  function evalAll(g, p, mod) {
+    use(g);
+    const o = 1 - p, pool = unknownPool(g, p), S = 16; let tot = 0;
+    const save = g.cmdN ? g.cmdN.slice() : [0, 0];
+    const prev = g.seqPrev || g.ownerAtStart;
+    for (let k = 0; k < S; k++) {
+      const st = [[[], [], []], [[], [], []]];
+      for (let f = 0; f < 3; f++) for (const q of [0, 1]) st[q][f] = g.placed[q][f].map(x => {
+        const c = x.card, vis = q === p || c.isGen || known(g, p, c.id);
+        return { v: vis ? c.v : pool[Math.floor(g.rnd() * pool.length)], amb: x.amb, gp: c.gp };
+      });
+      if (mod) mod(st);
+      const now = [];
+      for (let f = 0; f < 3; f++) now.push(resolveField(f, st[0][f], st[1][f], prev[f]).now);
+      const w = winnerOf(prev, now);
+      tot += now.filter(x => x === p).length - now.filter(x => x === o).length + (w === p ? 20 : w === o ? -20 : 0);
+    }
+    g.cmdN = save;
+    return tot / S;
+  }
   function aiLateAmbush(g, p) {
+    if (g.difficulty !== 'easy') {        // 普通／困難：有士氣就多伏（2026-12-21）
+      const h = g.hand[p]; if (!h.length) return null;
+      // (a) 士氣夠殺出：評估「多伏後立刻殺出」這回合是否明顯有利
+      if (g.mor[p] >= GENERALS.lateamb.cost + GENERALS.spring.cost) {
+        const base = evalAll(g, p);
+        let best = null, bs = base + 0.6;
+        for (const c of h) for (let f = 0; f < 3; f++) {
+          const v = evalAll(g, p, st => st[p][f].push({ v: c.v, amb: true })) - 0.04 * c.v;
+          if (v > bs) { bs = v; best = { id: c.id, f }; }
+        }
+        if (best) return best;
+      }
+      // (b) 留到下回合：森林放輕兵（×2），否則放對手佔領的戰場
+      if (h.length < 2) return null;
+      const o = 1 - p, opp = [0, 1, 2].filter(f => g.owner[f] === o || g.ownerAtStart[f] === o);
+      const light = h.filter(c => c.v <= 3).sort((x, y) => y.v - x.v);
+      if (g.ownerAtStart[0] !== p && light.length) return { id: light[0].id, f: 0 };
+      if (opp.length) { const f = opp.includes(2) ? 2 : opp[0]; const c = h.slice().sort((x, y) => y.v - x.v)[0]; return { id: c.id, f }; }
+      return null;
+    }
     const h = g.hand[p]; if (h.length < 2) return null;
     if (g.mor[p] < (RULES.resv != null ? RULES.resv : GENERALS.lateamb.cost + GENERALS.spring.cost)) return null;   // 留士氣給殺出
     const o = 1 - p, opp = [0, 1, 2].filter(f => g.owner[f] === o || g.ownerAtStart[f] === o);
