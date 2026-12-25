@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>實軌四驅娘 v7</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>實軌四驅娘 v8</title>
 <style>
 :root{--ink:#16213a;--floor:#d9e3ea;--card:#fff;--red:#dc2a32;--blue:#1d5ccc;--yel:#ffcf24;--mut:#52617a;--line:#b9c7d3}
 *{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}
@@ -46,7 +46,7 @@ details{background:#fff;border-radius:10px;padding:8px 12px;margin-top:10px;font
 dialog{border:0;border-radius:16px;padding:20px;width:min(440px,calc(100vw - 32px));color:var(--ink);margin:auto;max-height:86dvh;overflow:auto}dialog::backdrop{background:#16213a99}
 dialog h2{font-size:26px;margin:0 0 6px;font-weight:900}dialog .btn{width:100%;margin-top:10px}dialog p{margin-top:6px}
 .car{font-size:14px;background:#eef3f7;border-radius:10px;padding:8px 10px;margin-top:8px}
-.rc{gap:8px}#say{margin-top:0}@media(max-width:819px){.rc .map{max-height:calc(100dvh - 440px);min-height:230px}}
+.rc{gap:8px}#say{margin-top:0}@media(max-width:819px){.rc .map{max-height:calc(100dvh - 512px);min-height:220px}}
 .stl{display:inline-block;background:var(--ink);color:#fff;border-radius:4px;padding:0 6px;font-size:12px;font-weight:700}
 .pl .now{font-size:13px;line-height:1.5;margin-top:4px;min-height:40px}.pl .res1{font-size:13px;line-height:1.4;border-top:1px solid var(--line);padding-top:4px;margin-top:4px;min-height:58px}.pl .res1 b{font-size:18px}
 .tok{letter-spacing:2px;color:var(--red);font-size:15px}.p1 .tok{color:var(--blue)}
@@ -55,60 +55,85 @@ dialog h2{font-size:26px;margin:0 0 6px;font-weight:900}dialog .btn{width:100%;m
 #cut{position:fixed;left:0;right:0;top:32%;z-index:20;pointer-events:none;display:none;background:var(--c);color:#fff;border-block:5px solid var(--ink);padding:8px 0;overflow:hidden}
 #cut>div{display:flex;align-items:center;justify-content:center;gap:14px}#cut svg{width:110px;height:98px;flex:none}#cut b{font-size:34px;font-weight:900;line-height:1.15}#cut small{display:block;font-size:15px;font-weight:700}
 .st3{grid-auto-flow:row!important;grid-template-columns:1fr 1fr;grid-auto-columns:auto!important}
+svg.ic,.pl .h svg.ic,.rw svg.ic{width:16px;height:16px;vertical-align:-3px;flex:none;display:inline-block}.num.cd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:28px}.num.cd svg.ic{width:22px;height:22px}
+.num.me2{background:var(--yel)!important;color:var(--ink)!important}
+#fore{display:flex;gap:6px;margin-top:6px;font-size:13px}#fore>div{flex:1;background:#fff;border-radius:8px;padding:3px 6px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}#fore .sh{background:#fff3c2}#fore b{font-size:15px;min-width:20px;text-align:center}#fore b.pt{background:var(--red);color:#fff;border-radius:5px;padding:0 4px}#fore b small{font-size:11px;margin-left:2px}
+.left i svg.ic{width:15px;height:15px}
+@media(max-width:819px){.rc.n3 .map{max-height:calc(100dvh - 500px)}.rc.n5 .map{max-height:calc(100dvh - 606px);min-height:220px}}
+.fl{display:flex;gap:8px;align-items:stretch;margin-top:8px}.fl .mid{flex:none}.fl .num{width:44px;height:56px}.fl #say{flex:1;display:flex;align-items:center;min-height:60px;font-size:14px;line-height:1.4}
+.rs{display:grid;gap:4px;margin-top:6px}.rw{display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;background:#fff;border-left:6px solid var(--c);border-radius:8px;padding:3px 8px 3px 4px;font-size:12px;line-height:1.4;min-height:44px}
+.rw svg{width:34px;height:32px}.rw b{font-size:14px}.rw .tok{color:var(--c);font-size:12px;letter-spacing:0}.rw .rr{text-align:right;color:var(--mut);max-width:92px;word-break:keep-all}.rw .rr b{color:var(--ink);font-size:16px}.rw.out{opacity:.45}.rw .stl{font-size:11px;padding:0 4px}
+.on2{background:var(--yel);border-radius:4px;padding:0 4px;font-weight:700}
+.rk{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border-left:6px solid var(--c);background:#eef3f7;border-radius:8px;margin-top:6px}.rk b{font-size:17px}.rk.me{background:#fff3c2}
 </style></head><body><main class="wrap" id="app"></main><dialog id="dlg"></dialog>
 <script>
-// 實軌四驅娘 v7 核心。車 c=[跑法0逃走1追走2纏鬥, 引擎, 煞車, 調校重點0避震1過彎2起步3極速]
+// 實軌四驅娘 v8 核心。車 c=[跑法, 馬達, 煞車, 調校]。零件都是資料,要加新零件只要多一行
 const Core=(()=>{
-const ENG=[[4,4],[3,5],[2,6]],BRK=[4,3,2],HIT=2,TOK=3,PEN=9,NB=6,TK=TOK+1,FM=Math.max(6,...ENG.map(e=>e[1]+1)),LEN=FM*8; // FM=全遊戲最高極速(表格大小)
-const NUM=[1,2,3,4,5,6],ALL=[...Array(FM)].map((_,i)=>i+1);
-// 這場的速度卡:1~6,再加上場上超過 6 的極速(只加那個數字)。每種 2 張
-const nums=cs=>[...NUM,...new Set(cs.map(c=>spec(c).hi).filter(h=>h>6).sort((a,b)=>a-b))];
-const NAMES=[['逃走娘','追走娘','纏鬥娘'],['扭力引擎','均衡引擎','極速引擎'],['強煞','中煞','弱煞'],['重視避震','重視過彎','重視起步','重視極速']],SIZE=[3,3,3,4];
+const GIRL=['逃走娘','追走娘','纏鬥娘'];
+const ENG=[{n:'扭力引擎',lo:2,hi:2},{n:'均衡引擎',lo:1,hi:3},{n:'極速引擎',lo:0,hi:4}];
+const BRK=[{n:'煞車 4',v:4},{n:'煞車 3',v:3},{n:'煞車 2',v:2},{n:'煞車 1',v:1}];
+const TUNE=[{n:'重視避震',damp:1},{n:'重視導輪',roll:1},{n:'重視起步',lo:1},{n:'重視極速',hi:1}];
+const HIT=2,DAMP=[4,3],TOK=3,PEN=9,NB=7,TK=TOK+1; // 喊中多走格數、避震力[重視,其他]、心意數、飛出代價(回合)
+// 速度卡 18 張:id 0~17,數字=id%3(0~2),圖案=1~6
+const NUM=[1,2,3,4,5,6],VAL=f=>f%3,SYM=f=>(f/3|0)+1;
+const SETS=[GIRL.map(n=>({n})),ENG,BRK,TUNE],NAMES=SETS.map(s=>s.map(x=>x.n)),SIZE=SETS.map(s=>s.length);
 const CFG=[];(function g(p){if(p.length===4){CFG.push(p);return}for(let i=0;i<SIZE[p.length];i++)g([...p,i])})([]);
-function spec(c){let[lo,hi]=ENG[c[1]];if(c[3]===2)lo++;if(c[3]===3)hi++;return{lo:Math.min(lo,hi),hi,J:BRK[c[2]],damp:c[3]===0,roll:c[3]===1}}
-// d=自己位置-對手位置(回合開始時)
+function spec(c){const e=ENG[c[1]],t=TUNE[c[3]],hi=e.hi+(t.hi||0);return{lo:Math.min(e.lo+(t.lo||0),hi),hi,J:BRK[c[2]].v,damp:!!t.damp,roll:!!t.roll}}
+// 2 人局跑法。d=自己位置-對手位置(回合開始時)
 const style=(g,d)=>g===0?(d>=0?1:0):g===1?(d<0?2:0):(d===0?2:0);
+// 3 人以上:逃走=不是單獨最後 +1、追走=前面有車 +2、纏鬥=同格或差 1 格有車 +1
+const styleN=(g,pos,alive,p)=>{if(pos.length===2)return style(g,pos[p]-pos[1-p]);let a=0,b=0,s=0,near=0;for(let j=0;j<pos.length;j++)if(j!==p&&alive[j]){const d=pos[j]-pos[p];d>0?a++:d<0?b++:s++;if(d>=-1&&d<=1)near=1}
+  return g===0?(a&&!b&&!s?0:1):g===1?(a?2:0):near};
+// 移動順序:最後面的先動;同格時最右邊(最晚到)的先動。slot=格內位置,越小越左(越早到)
+const order=(alive,pos,slot)=>pos.map((_,p)=>p).filter(p=>alive[p]).sort((x,y)=>pos[x]-pos[y]||slot[y]-slot[x]);
+const rank=(ord,alive,pos,crash)=>[...ord.filter(p=>alive[p]).sort((x,y)=>pos[y]-pos[x]||ord.indexOf(x)-ord.indexOf(y)),...crash.slice().reverse()];
+const pts=(rk,alive)=>{const a=[];rk.forEach((p,i)=>a[p]=alive[p]?Math.max(1,3-i):0);return a};
 const land=(t,p)=>{let k=0;while(t[p+1+k]==='S')k++;return p+1+k>=t.length?Infinity:k};
-function step(s,T,pos,stall,f,plus){const t=T.t,n=t.length,cap=stall?s.lo:s.hi,sp=Math.min(cap,f)+plus,ev=[];let p=pos,st=false,v=sp; // v=目前格數,過交換道會被煞車扣掉
-  for(let l=sp;l>0;l--){p++;if(p>=n){ev.push({t:'step',to:n});return{pos:p+l-1,e:'FIN',sp,cap,ev,stall:false}}
-    const x=t[p],o={t:'step',to:p};ev.push(o);if(x==='L'){const d=Math.max(1,v-s.J);if(d>T.lim[p])return{pos:p,e:'CO',w:'L',lim:T.lim[p],d,sp,cap,ev};o.lane=d;l=Math.min(l,Math.max(0,d-(p-pos))+1);v=d}
-    if(x==='W'&&!s.damp){st=true;o.wave=1}
-    if(x==='J'){const k=land(t,p),d=Math.max(1,v-s.J),co=d>k;ev.push({t:'jump',from:p,d,k,co});if(co)return{pos:p,e:'CO',w:'J',d,k,sp,cap,ev};const q=p+d;return{pos:q,e:q>=n?'FIN':'',sp,cap,ev,stall:q<n&&(st||!s.damp),why:'跳台落地'}}}
-  const c=t[p]==='C'&&!s.roll;return{pos:p,e:'',sp,cap,ev,stall:st||c,why:c?'停在彎道':'經過波浪'}}
+// v=速度卡數字 0~2。格數=數字+馬達(起步或極速)+加成,最少 1
+const cells=(s,stall,v,plus)=>Math.max(1,v+(stall?s.lo:s.hi)+plus);
+function step(s,T,pos,stall,v,plus){const t=T.t,n=t.length,add=stall?s.lo:s.hi,sp=cells(s,stall,v,plus),ev=[],d=Math.max(1,sp-s.J);let p=pos,st=false;
+  for(let l=sp;l>0;l--){p++;if(p>=n){ev.push({t:'step',to:n});return{pos:p+l-1,e:'FIN',sp,add,ev,stall:false}}
+    const x=t[p],o={t:'step',to:p};ev.push(o);
+    if(x==='L'){if(d>T.lim[p])return{pos:p,e:'CO',w:'L',lim:T.lim[p],d,sp,add,ev};o.lane=d}
+    if(x==='D'){const b=Math.max(1,sp-(s.damp?DAMP[0]:DAMP[1])),k=land(t,p);if(b>k)return{pos:p,e:'CO',w:'D',k,d:b,sp,add,ev};o.drop=b;o.k=k} // 下坡:只看避震,上限=後面的直線片數
+    if(x==='W'&&!s.roll){st=true;o.wave=1}
+    if(x==='J'){const k=land(t,p),co=d>k,hit=l===1;ev.push({t:'jump',from:p,d,k,co,hit});if(co)return{pos:p,e:'CO',w:'J',d,k,sp,add,ev,hit};const q=p+d;return{pos:q,e:q>=n?'FIN':'',sp,add,ev,hit,fly:q-pos,stall:q<n&&(st||!s.damp),why:st?'經過波浪':'跳台落地'}}}
+  const c=t[p]==='C'&&!s.roll;return{pos:p,e:'',sp,add,ev,stall:st||c,why:c?'停在彎道':'經過波浪'}}
 const R1=r=>r.e==='FIN'?100000+r.pos:r.e==='CO'?-100000+r.pos:r.pos*2+(r.stall?1:0);
-// 結果表 o + 喊衝決策差值表 D[共振]
-function car(c,T,rs,ns=nums([c])){const s=spec(c),n=T.t.length,o=new Int32Array(n*2*FM*NB);for(let p=0;p<n;p++)for(let z=0;z<2;z++)for(let f=0;f<FM;f++)for(let q=0;q<NB;q++)o[((p*2+z)*FM+f)*NB+q]=R1(step(s,T,p,z,f+1,q));
-  const D={};for(const r of rs){const W=new Float64Array(n*2*TK),d=new Float32Array(n*2*TK*3*FM),val=(x,k)=>x>50000?0:x<0?PEN:W[x*TK+k];
-    for(let p=n-1;p>=0;p--)for(let z=0;z<2;z++){const S=p*2+z;for(let k=0;k<TK;k++)for(let q=0;q<3;q++){let a=0,b=0;for(const g of ns){const f=g-1,i=(S*FM+f)*NB+q,v=val(o[i],k),u=k?(f+1===r?val(o[i+HIT],k):val(o[i+1],k-1)):v;d[((S*TK+k)*3+q)*FM+f]=u-v;a+=v/ns.length;b+=u/ns.length}if(!q)W[S*TK+k]=1+Math.min(a,b)}}D[r]=d}
-  return{o,D,g:c[0],ns}}
-const want=(D,S,k,q,cnt)=>{let u=0;const j=((S*TK+k)*3+q)*FM;for(let h=0;h<FM;h++)u+=cnt[h]*D[j+h];return u<-1e-6};
-// 落後先動;同格由先手標記先動並交出。跑法與喊衝都在回合開始時決定。先飛出輸;先動者衝線後另一台走完,衝得遠的贏,一樣遠先動的贏
-function sim(A,B,ra,rb,s,off,m){const C=[A,B],r=[ra,rb],D=[A.D[ra],B.D[rb]],p=[0,0],k=[TOK,TOK],ns=A.ns,DK=ns.length*2,c=Array(FM).fill(0);
-  for(let i=0;i<DK*4;i++){if(i%DK===0)for(const v of ns)c[v-1]=2;const f=s[off+i],d=(p[0]>>1)-(p[1]>>1),first=d<0?0:d>0?1:m;let fx=0;if(!d)m=1-m;
-    const q=[style(A.g,d),style(B.g,-d)],sh=[0,1].map(w=>k[w]&&want(D[w],p[w],k[w],q[w],c));
-    for(const w of[first,1-first]){let e=q[w];if(sh[w]){if(f+1===r[w])e+=HIT;else{e++;k[w]--}}const x=C[w].o[(p[w]*FM+f)*NB+e];if(fx)return(x>fx)===(w===0)?1:0;if(w===first&&x>50000){fx=x;continue}if(x>50000||x<0)return(x>50000)===(w===0)?1:0;p[w]=x}
-    c[f]--}return .5}
+// o=結果表[(位置*2+起步)*3+數字][加成];D=喊衝比不喊多花的回合數[數字][有沒有喊中]。圖案對稱,所以跟抽到哪個共振無關
+function car(c,T){const s=spec(c),n=T.t.length,o=new Int32Array(n*2*3*NB);for(let p=0;p<n;p++)for(let z=0;z<2;z++)for(let v=0;v<3;v++)for(let q=0;q<NB;q++)o[((p*2+z)*3+v)*NB+q]=R1(step(s,T,p,z,v,q));
+  const W=new Float64Array(n*2*TK),D=new Float32Array(n*2*TK*3*6),val=(x,k)=>x>50000?0:x<0?PEN:W[x*TK+k];
+  for(let p=n-1;p>=0;p--)for(let z=0;z<2;z++){const S=p*2+z;for(let k=0;k<TK;k++)for(let q=0;q<3;q++){let a=0,b=0;for(let v=0;v<3;v++){const i=(S*3+v)*NB+q,x=val(o[i],k),m=k?val(o[i+1],k-1):x,h=k?val(o[i+HIT],k):x,j=((S*TK+k)*3+q)*6+v*2;D[j]=m-x;D[j+1]=h-x;a+=x/3;b+=(m*5+h)/18}if(!q)W[S*TK+k]=1+Math.min(a,b)}}
+  return{o,D,g:c[0]}}
+const want=(D,S,k,q,cnt)=>{let u=0;const j=((S*TK+k)*3+q)*6;for(let h=0;h<6;h++)u+=cnt[h]*D[j+h];return u<-1e-6};
+const count=(left,r)=>{const c=[0,0,0,0,0,0];for(const f of left)c[VAL(f)*2+(SYM(f)===r?1:0)]++;return c};
 function shuffle(a,R=Math.random){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const deck=(ns=NUM,R)=>shuffle([...ns,...ns],R);
-const seqs=(ns,K,R)=>{const S=new Uint8Array(K*LEN);for(let i=0;i<K;i++)for(let q=0;q<4;q++)S.set(deck(ns,R).map(x=>x-1),i*LEN+q*ns.length*2);return S};
-const diff=(a,b)=>a.reduce((s,v,i)=>s+(v!==b[i]?1:0),0);
-// 電腦組車:只用賽道、自己的共振、上一場公開過的玩家配車
-function ai(T,r,level,prev,seen,R=Math.random){
-  const K=60,SS={};
-  const other=NUM.filter(z=>z!==r),pk=a=>a[Math.floor(R()*a.length)],mem={},M=(c,ns)=>mem[c+'|'+ns]||(mem[c+'|'+ns]=car(c,T,NUM,ns));
-  const rate=(c,O)=>{let w=0;O.forEach(([oc,or])=>{const ns=nums([c,oc]),S=SS[ns]||(SS[ns]=seqs(ns,K,R)),A=M(c,ns),B=M(oc,ns);for(let k=0;k<K;k++)w+=sim(A,B,r,or,S,k*LEN,k&1)});return w/K/O.length};
-  let O=[];if(seen){for(let i=0;i<20;i++){const near=CFG.filter(c=>c[0]===seen[0]&&diff(c,seen)<=2);O.push([i%2?seen:pk(near),pk(other)])}}
-  else{const P=[];for(let i=0;i<14;i++)P.push([pk(CFG),pk(other)]);const top=CFG.map(c=>[rate(c,P),c]).sort((a,b)=>b[0]-a[0]).slice(0,20);O=top.map(x=>[x[1],pk(other)])}
-  const own=prev?CFG.filter(c=>c[0]===prev[0]&&diff(c,prev)<=2):CFG,rank=own.map(c=>[rate(c,O),c]).sort((a,b)=>b[0]-a[0]),n=rank.length;
-  const[lo,hi]=level===2?[0,Math.min(4,n)]:level===1?[Math.floor(n*.04),Math.ceil(n*.2)]:[Math.floor(n*.25),Math.ceil(n*.6)];return rank[lo+Math.floor(R()*(hi-lo))][1].slice()}
-function aiShout(C,r,level,pos,stall,k,q,left,R=Math.random){if(!k)return false;if(level===0)return R()<.3;const L=left.length?left:[...C.ns,...C.ns],cnt=ALL.map(v=>level===2?L.filter(x=>x===v).length:C.ns.includes(v)?1:0);return want(C.D[r],pos*2+(stall?1:0),k,q,cnt)}
-function solo(c,T){let p=0,z=false,s=spec(c),d=[];for(let t=1;t<60;t++){if(!d.length)d=deck(nums([c]));const o=step(s,T,p,z,d.pop(),0);if(o.e)return{e:o.e,T:t,w:o.w,at:o.pos};p=o.pos;z=o.stall}}
-return{FM,LEN,NUM,nums,seqs,NAMES,SIZE,CFG,ENG,BRK,HIT,TOK,spec,style,land,step,R1,car,sim,shuffle,deck,diff,ai,aiShout,solo}})();
+const CARDS=[...Array(18).keys()],deck=R=>shuffle(CARDS.slice(),R),diff=(a,b)=>a.reduce((s,v,i)=>s+(v!==b[i]?1:0),0);
+// 一場比賽(電腦組車用),人數=F.length。回傳各車得分:2 人=勝負 1/0,多人=積分
+function sim(F,r,dk,slot0){const N=F.length,two=N===2,slot=slot0.slice(),ring=F.map((_,i)=>i),al=F.map(()=>true),p=F.map(()=>0),k=F.map(()=>TOK),cr=[],sq=[],e=[];let left=N,C;
+  for(let i=0;i<dk.length;i++){if(i%18===0)C=r.map(x=>count(CARDS,x));const f=dk[i],v=VAL(f),y=SYM(f);for(const w of ring)sq[w]=p[w]>>1;
+    for(const w of ring)if(al[w]){const q=styleN(F[w].g,sq,al,w);e[w]=q;if(k[w]&&want(F[w].D,p[w],k[w],q,C[w])){if(y===r[w])e[w]+=HIT;else{e[w]++;k[w]--}}C[w][v*2+(y===r[w]?1:0)]--}
+    const o=order(al,sq,slot);let fin=false;for(const w of o){const x=F[w].o[(p[w]*3+v)*NB+e[w]];if(x<0){al[w]=false;cr.push(w);if(--left===1)break}else if(x>50000){fin=true;sq[w]=x}else{p[w]=x;sq[w]=x>>1}}
+    if(fin||left===1){const rk=rank(o,al,sq,cr);return two?ring.map(w=>rk[0]===w?1:0):pts(rk,al)}
+    o.forEach((w,j)=>slot[w]=j)}return F.map(()=>two?.5:1)}
+// 電腦組車:只知道自己的共振,和上一場公開過的車。prev[p]=上一場各家配車
+function ai(T,rs,level,prev,R=Math.random){const N=rs.length,K=N===2?110:80,mem={},pk=a=>a[Math.floor(R()*a.length)],M=c=>mem[c]||(mem[c]=car(c,T));
+  const near=c=>CFG.filter(x=>x[0]===c[0]&&diff(x,c)<=2),others=r=>shuffle(NUM.filter(z=>z!==r),R).slice(0,N-1);
+  const bank=(r,draw)=>[...Array(K)].map((_,i)=>({cs:draw(i),rs:[r,...others(r)],m:shuffle([...Array(N).keys()],R),d:[].concat(deck(R),deck(R),deck(R))}));
+  const rate=(c,B)=>{let v=0;for(const b of B)v+=sim([c,...b.cs].map(M),b.rs,b.d,b.m)[0];return v/B.length};
+  const best=(own,B)=>own.map(c=>[rate(c,B),c]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);let pool;
+  if(!prev)pool=best(CFG,bank(pk(NUM),()=>[...Array(N-1)].map(()=>pk(CFG)))).slice(0,20);
+  return rs.map((_,p)=>p).slice(1).map(p=>{const op=rs.map((_,q)=>q).filter(q=>q!==p),nr=prev&&op.map(q=>near(prev[q])),B=bank(rs[p],()=>op.map((q,j)=>prev?(R()<.5?prev[q]:pk(nr[j])):pk(pool)));
+    const rk=best(prev?near(prev[p]):CFG,B),n=rk.length,[lo,hi]=level===2?[0,Math.min(4,n)]:level===1?[Math.floor(n*.04),Math.ceil(n*.2)]:[Math.floor(n*.25),Math.ceil(n*.6)];return rk[lo+Math.floor(R()*(hi-lo))].slice()})}
+// 高手會算剩下的牌,普通只看平均,新手亂喊
+function aiShout(C,r,level,pos,stall,k,q,left,R=Math.random){if(!k)return false;if(level===0)return R()<.3;return want(C.D,pos*2+(stall?1:0),k,q,count(level===2&&left.length?left:CARDS,r))}
+function solo(c,T){let p=0,z=false,s=spec(c),d=[];for(let t=1;t<99;t++){if(!d.length)d=deck();const o=step(s,T,p,z,VAL(d.pop()),0);if(o.e)return{e:o.e,T:t,w:o.w,at:o.pos};p=o.pos;z=o.stall}}
+return{GIRL,ENG,BRK,TUNE,DAMP,NUM,NAMES,SIZE,CFG,CARDS,HIT,TOK,VAL,SYM,spec,cells,style,styleN,order,rank,pts,land,step,car,sim,shuffle,deck,diff,ai,aiShout,solo}})();
 
-const TRACKS=[{"n": "標準環", "d": "超車多，適合扭力引擎", "t": "SSSCSSSSJSSSCSSCSSSCCSSCCJSSSSCWSSCLCS", "p": [[2, 0], [3, 0], [4, 0], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [5, 7], [5, 8], [5, 9], [4, 9], [3, 9], [2, 9], [2, 8], [2, 7], [2, 6], [2, 5], [3, 5], [3, 6], [3, 7], [3, 8], [4, 8], [4, 7], [4, 6], [4, 5], [4, 4], [4, 3], [4, 2], [3, 2], [2, 2], [1, 2], [0, 2], [0, 1], [0, 0], [1, 0]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0]}, {"n": "彎道環", "d": "兩座跳台一長一短", "t": "SSSCSSCSSSCWCCSSLCSSCCSSCSJSSSSCSSJSSCCS", "p": [[2, 1], [3, 1], [4, 1], [5, 1], [5, 2], [5, 3], [5, 4], [4, 4], [3, 4], [2, 4], [1, 4], [1, 3], [1, 2], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 6], [2, 6], [3, 6], [3, 7], [4, 7], [5, 7], [6, 7], [6, 6], [6, 5], [6, 4], [6, 3], [6, 2], [6, 1], [6, 0], [5, 0], [4, 0], [3, 0], [2, 0], [1, 0], [0, 0], [0, 1], [1, 1]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"n": "高速環", "d": "長直線多，落差大", "t": "SSSSCSSCSSCSCSSCSSSCSJSSLCSSJSSSSSCS", "p": [[2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [6, 1], [6, 2], [6, 3], [5, 3], [4, 3], [3, 3], [3, 4], [3, 5], [4, 5], [5, 5], [6, 5], [6, 6], [6, 7], [6, 8], [6, 9], [5, 9], [4, 9], [3, 9], [2, 9], [1, 9], [0, 9], [0, 8], [0, 7], [0, 6], [0, 5], [0, 4], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"n": "大跳台", "d": "降落區長，可以放膽跳", "t": "SSSSCSCSSSSSSWSCLSCCSCSSJSSSSCSCJSSSSSCCSS", "p": [[3, 4], [3, 3], [3, 2], [3, 1], [3, 0], [4, 0], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [5, 7], [5, 8], [5, 9], [4, 9], [3, 9], [2, 9], [2, 8], [1, 8], [0, 8], [0, 7], [0, 6], [0, 5], [0, 4], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [3, 7], [3, 6], [3, 5]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"n": "連續跳台", "d": "三座跳台，越來越短", "t": "SSSCSWCSCSSCCJSSSSCSSSJSSSCLSSCJSSCCSSSCCS", "p": [[6, 6], [6, 5], [6, 4], [6, 3], [5, 3], [4, 3], [3, 3], [3, 2], [3, 1], [4, 1], [5, 1], [6, 1], [6, 0], [5, 0], [4, 0], [3, 0], [2, 0], [1, 0], [0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [4, 7], [4, 6], [4, 5], [4, 4], [5, 4], [5, 5], [5, 6], [5, 7], [5, 8], [6, 8], [6, 7]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}];
+const TRACKS=[{"n": "標準環", "d": "落地區 3、4 片", "t": "SSSCSSSSJSSSCSSCSSSCCSSCCJSSSSCWSSCLCS", "p": [[2, 0], [3, 0], [4, 0], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [5, 7], [5, 8], [5, 9], [4, 9], [3, 9], [2, 9], [2, 8], [2, 7], [2, 6], [2, 5], [3, 5], [3, 6], [3, 7], [3, 8], [4, 8], [4, 7], [4, 6], [4, 5], [4, 4], [4, 3], [4, 2], [3, 2], [2, 2], [1, 2], [0, 2], [0, 1], [0, 0], [1, 0]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0]}, {"n": "彎道環", "d": "落地區 4、2 片，彎道多", "t": "SSSCSSCSSSCWCCSSLCSSCCSSCSJSSSSCSSJSSCCS", "p": [[2, 1], [3, 1], [4, 1], [5, 1], [5, 2], [5, 3], [5, 4], [4, 4], [3, 4], [2, 4], [1, 4], [1, 3], [1, 2], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 6], [2, 6], [3, 6], [3, 7], [4, 7], [5, 7], [6, 7], [6, 6], [6, 5], [6, 4], [6, 3], [6, 2], [6, 1], [6, 0], [5, 0], [4, 0], [3, 0], [2, 0], [1, 0], [0, 0], [0, 1], [1, 1]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"n": "高速環", "d": "落地區 2、5 片，直線多", "t": "SSSSCSSCSSCSCSSCSSSCSJSSLCSSJSSSSSCS", "p": [[2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [6, 1], [6, 2], [6, 3], [5, 3], [4, 3], [3, 3], [3, 4], [3, 5], [4, 5], [5, 5], [6, 5], [6, 6], [6, 7], [6, 8], [6, 9], [5, 9], [4, 9], [3, 9], [2, 9], [1, 9], [0, 9], [0, 8], [0, 7], [0, 6], [0, 5], [0, 4], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"n": "大跳台", "d": "落地區 4、5 片，可以放膽跳", "t": "SSSSCSCSSSSSSWSCLSCCSCSSJSSSSCSCJSSSSSCCSS", "p": [[3, 4], [3, 3], [3, 2], [3, 1], [3, 0], [4, 0], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [5, 7], [5, 8], [5, 9], [4, 9], [3, 9], [2, 9], [2, 8], [1, 8], [0, 8], [0, 7], [0, 6], [0, 5], [0, 4], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [3, 7], [3, 6], [3, 5]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"n": "連續跳台", "d": "落地區 4、3、2 片，越來越短", "t": "SSSCSWCSCSSCCJSSSSCSSSJSSSCLSSCJSSCCSSSCCS", "p": [[6, 6], [6, 5], [6, 4], [6, 3], [5, 3], [4, 3], [3, 3], [3, 2], [3, 1], [4, 1], [5, 1], [6, 1], [6, 0], [5, 0], [4, 0], [3, 0], [2, 0], [1, 0], [0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [4, 7], [4, 6], [4, 5], [4, 4], [5, 4], [5, 5], [5, 6], [5, 7], [5, 8], [6, 8], [6, 7]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"n": "立體交叉", "d": "落地區 5 片，下坡後 1 片就進彎", "t": "SSCCSSJSSSSSCSCSDSCRCCRCCCRCSCRCCCRCCRCCSCSCSSSSCSSSSL", "p": [[2, 1], [1, 1], [0, 1], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [9, 1], [9, 2], [8, 2], [7, 2], [6, 2], [5, 2], [5, 3], [5, 4], [4, 4], [4, 3], [4, 2], [3, 2], [3, 3], [2, 3], [1, 3], [1, 4], [1, 5], [2, 5], [3, 5], [3, 4], [4, 4], [4, 5], [4, 6], [5, 6], [5, 5], [5, 4], [6, 4], [6, 5], [6, 6], [7, 6], [8, 6], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [7, 1], [6, 1], [5, 1], [4, 1], [3, 1]], "z": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4]}];
 const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
 const D=[[1,0],[0,1],[-1,0],[0,-1]],U=60,N=Core.NAMES;
-const COL={S:'#fdfdfd',C:'#ffd9a3',L:'#a8e0b8',W:'#a9d3f7',J:'#ff9db0'};
+const COL={S:'#fdfdfd',C:'#ffd9a3',L:'#a8e0b8',W:'#a9d3f7',J:'#ff9db0',D:'#9cc3f5',R:'#c3c8ce'};
 // ---------- 軌道幾何 ----------
 TRACKS.forEach(T=>{const n=T.t.length;T.g=T.p.map((c,i)=>{const a=T.p[(i+n-1)%n],b=T.p[(i+1)%n];return{x:c[0]*U+30,y:c[1]*U+30,i:[c[0]-a[0],c[1]-a[1]],o:[b[0]-c[0],b[1]-c[1]]}});
   T.w=(Math.max(...T.p.map(c=>c[0]))+1)*U;T.h=(Math.max(...T.p.map(c=>c[1]))+1)*U});
@@ -117,21 +142,28 @@ function at(T,s,off=0){const n=T.t.length;let k=Math.floor(s),f=s-k;const c=T.g[
   const right=ix*oy-iy*ox>0,R=30+(right?-off:off),h=f*Math.PI/2,cx=c.x-ix*30+ox*30,cy=c.y-iy*30+oy*30;
   return{x:cx-ox*Math.cos(h)*R+ix*Math.sin(h)*R,y:cy-oy*Math.cos(h)*R+iy*Math.sin(h)*R,a:Math.atan2(iy,ix)*180/Math.PI+(right?1:-1)*f*90}}
 function path(T,a,b,off){let d='';const m=Math.max(1,Math.round((b-a)*8));for(let i=0;i<=m;i++){const s=a+(b-a)*i/m,q=at(T,i===m?s-1e-6:s,off);d+=(i?'L':'M')+q.x.toFixed(1)+' '+q.y.toFixed(1)}return d}
-function mapSvg(T,mini){const n=T.t.length,P=(d,c,w,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
-  let s=P(path(T,0,n,0),'#16213a',52);
-  for(let i=0;i<n;i++)s+=P(path(T,i,i+1,0),COL[T.t[i]],44);
-  s+=P(path(T,0,n,0),'#16213a',1.5,'opacity=".45"');
-  if(!mini)for(let i=0;i<n;i++)s+=P(`M${[-22,22].map(o=>{const q=at(T,i,o);return q.x.toFixed(1)+' '+q.y.toFixed(1)}).join('L')}`,'#16213a',1,'opacity=".28"');
-  for(let i=0;i<n;i++){const x=T.t[i],q=at(T,i+.5),r=`transform="translate(${q.x} ${q.y}) rotate(${q.a})"`;
+// 分樓層畫:一樓軌道 → 一樓的車 → 二樓(含陰影) → 二樓的車
+function mapSvg(T,mini,lv=0){const n=T.t.length,Z=i=>T.z?T.z[i]:0,P=(d,c,w,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
+  const runs=[];for(let i=0;i<n;i++){const r=runs[runs.length-1];if(r&&r.b===i&&Z(i)===r.z)r.b=i+1;else runs.push({a:i,b:i+1,z:Z(i)})}
+  const R=runs.filter(r=>r.z===lv),I=[...Array(n).keys()].filter(i=>Z(i)===lv);let s='';if(!R.length)return s;
+  if(lv)for(const r of R)s+=`<g transform="translate(7 9)">${P(path(T,r.a,r.b,0),'#16213a',52,'opacity=".28"')}</g>`;
+  for(const r of R)s+=P(path(T,r.a,r.b,0),'#16213a',lv?55:52);
+  for(const i of I){const x=T.t[i];s+=P(path(T,i,i+1,0),lv&&(x==='S'||x==='C')?(x==='S'?'#e6dcfa':'#e8c9b8'):COL[x],44)}
+  for(const r of R)s+=P(path(T,r.a,r.b,0),'#16213a',1.5,'opacity=".45"');
+  if(!mini)for(const i of I)s+=P(`M${[-22,22].map(o=>{const q=at(T,i,o);return q.x.toFixed(1)+' '+q.y.toFixed(1)}).join('L')}`,'#16213a',1,'opacity=".28"');
+  for(const i of I){const x=T.t[i],q=at(T,i+.5),r=`transform="translate(${q.x} ${q.y}) rotate(${q.a})"`;
     if(x==='J')s+=`<g ${r}><path d="M-20-22L6-22L6 22L-20 22Z" fill="#dc2a32"/><path d="M-14-12L-4 0L-14 12M-4-12L6 0L-4 12" fill="none" stroke="#fff" stroke-width="4"/></g>`;
+    if(x==='D')s+=`<g ${r}><path d="M-24-22L24-22L24 22L-24 22Z" fill="#1d5ccc"/><path d="M-16-12L-6 0L-16 12M6-12L16 0L6 12" fill="none" stroke="#fff" stroke-width="4"/></g>`;
+    // 彩虹彎的斜片:灰階由淺到深,只表示有坡度
+    if(x==='R'){const up=T.t[(i+1)%n]==='C'&&T.t[(i+2)%n]==='C'&&T.t[(i+3)%n]==='R';for(let k=0;k<6;k++)s+=`<g ${r}><rect x="${-30+k*10}" y="-22" width="10.3" height="44" fill="#16213a" opacity="${.06+.07*(up?5-k:k)}"/></g>`}
     if(x==='L')s+=`<g ${r}><path d="M-28-11C-8-11 8 11 28 11M-28 11C-8 11 8-11 28-11" fill="none" stroke="#14733a" stroke-width="4"/></g>`;
     if(x==='W')s+=`<g ${r}><path d="M-26 0q6.5-16 13 0t13 0t13 0t13 0" fill="none" stroke="#1d5ccc" stroke-width="5"/></g>`;
-    if(!mini&&(x==='J'||x==='L')){const k=x==='J'?Core.land(T.t,i):0,t=x==='L'?'限'+T.lim[i]:k===Infinity?'安全':'降'+k;
+    if(!mini&&(x==='J'||x==='L'||x==='D')){const k=x==='L'?0:Core.land(T.t,i),t=x==='L'?'限'+T.lim[i]:k===Infinity?'安全':(x==='D'?'落':'降')+k;
       s+=`<g transform="translate(${q.x} ${q.y})"><rect x="-17" y="-10" width="34" height="20" rx="5" fill="#16213a"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${t}</text></g>`}}
-  const z=at(T,0);let ck='';for(let i=0;i<8;i++)for(let j=0;j<2;j++)ck+=`<rect x="${-5+j*5}" y="${-22+i*5.5}" width="5" height="5.5" fill="${(i+j)%2?'#fff':'#16213a'}"/>`;
-  s+=`<g transform="translate(${z.x} ${z.y}) rotate(${z.a})">${ck}${mini?'':'<path d="M14-8L26 0L14 8Z" fill="#16213a"/>'}</g>`;
+  if(!lv){const z=at(T,0);let ck='';for(let i=0;i<8;i++)for(let j=0;j<2;j++)ck+=`<rect x="${-5+j*5}" y="${-22+i*5.5}" width="5" height="5.5" fill="${(i+j)%2?'#fff':'#16213a'}"/>`;
+    s+=`<g transform="translate(${z.x} ${z.y}) rotate(${z.a})">${ck}${mini?'':'<path d="M14-8L26 0L14 8Z" fill="#16213a"/>'}</g>`}
   return s}
-const svgMap=(T,mini,id='')=>`<svg ${id} class="${mini?'':'map'}" viewBox="-4 -4 ${T.w+8} ${T.h+8}" role="img" aria-label="${T.n}俯視圖">${mapSvg(T,mini)}<g class="cars"></g></svg>`;
+const svgMap=(T,mini,id='')=>`<svg ${id} class="${mini?'':'map'}" viewBox="-4 -4 ${T.w+8} ${T.h+8}" role="img" aria-label="${T.n}俯視圖">${mapSvg(T,mini)}<g class="cars0"></g>${mapSvg(T,mini,1)}<g class="cars"></g></svg>`;
 // ---------- 四驅娘 ----------
 const HAIR=[['#35b6c9','#1b8496'],['#f39a2b','#c06d0c'],['#b266d9','#7f3aa8']];
 function head(g,team){g=[0,2,1][g];const[h,d]=HAIR[g],sk='#ffe3d1',K='#16213a';
@@ -140,109 +172,155 @@ function head(g,team){g=[0,2,1][g];const[h,d]=HAIR[g],sk='#ffe3d1',K='#16213a';
   return`<g stroke="${K}" stroke-width="2" stroke-linejoin="round"><g fill="${d}">${back}</g><ellipse cy="3" rx="18" ry="17" fill="${sk}"/><path d="${bang}" fill="${h}"/><path d="M-21-11Q0-23 21-11L20-17Q0-29-20-17Z" fill="${team}"/></g>
   <g fill="${K}"><ellipse cx="-7.5" cy="5" rx="3" ry="4.6"/><ellipse cx="7.5" cy="5" rx="3" ry="4.6"/></g><g fill="#fff"><circle cx="-6.4" cy="3.2" r="1.3"/><circle cx="8.6" cy="3.2" r="1.3"/></g>
   <g fill="#ff9d9d"><ellipse cx="-12" cy="10.5" rx="3" ry="1.6"/><ellipse cx="12" cy="10.5" rx="3" ry="1.6"/></g><path d="${['M-3 12Q0 15 3 12','M-4 11Q0 18 4 11Z','M-3 13Q1 14 4 11'][g]}" fill="${g===1?'#c8384a':'none'}" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>`}
-const TEAM=['#dc2a32','#1d5ccc'];
+const TEAM=['#dc2a32','#1d5ccc','#1f8a4c','#7b3fb5','#e07b00'];
 const face=(g,p)=>`<svg viewBox="-36 -32 72 64" aria-hidden="true">${head(g,TEAM[p])}</svg>`;
 function carG(g,p){const w=(x,y)=>`<rect x="${x-5}" y="${y-3}" width="10" height="6" rx="2" fill="#16213a"/>`;
   const mx=[8,0,-8][g];return`<g class="body"><path d="M-15-8h30M-15 8h30" stroke="#16213a" stroke-width="2"/>${w(-12,-10)}${w(12,-10)}${w(-12,10)}${w(12,10)}<path d="M-20-6L10-7L21-3L21 3L10 7L-20 6Z" fill="${TEAM[p]}" stroke="#16213a" stroke-width="1.6"/><rect x="-22" y="-9" width="4" height="18" fill="#16213a"/><rect x="${mx-3}" y="-5" width="6" height="10" fill="#ffcf24"/></g><g class="fx"></g><g class="hd"><g transform="scale(.52)">${head(g,TEAM[p])}</g></g>`}
 // ---------- 狀態 ----------
-let S={track:0,level:1};
-const ROWS=[['引擎',1,['起步 4／極速 4','起步 3／極速 5','起步 2／極速 6']],['煞車力道',2,['交換道、跳台減速 4','交換道、跳台減速 3','交換道、跳台減速 2']],['調校重點',3,['跳台落地、過波浪後不用重新起步','停在彎道後不用重新起步','起步 ＋1（不超過極速）','極速 ＋1']]];
-const GT=['領先或同格時 ＋1','落後時 ＋2','同格時 ＋2'],GN=['逃走','追走','纏鬥'];
-const carText=c=>{const s=Core.spec(c);return`${c.map((v,i)=>N[i][v]).join('、')}<br>起步 ${s.lo}・極速 ${s.hi}・煞車 −${s.J}`};
-const WHERE={L:'交換道',J:'跳台'},who=p=>p?'電腦':'你';
-function home(){app.innerHTML=`<h1>實軌四驅娘</h1><p>看軌、改車，然後在場邊為她喊衝。衝線獲勝，飛出跑道就輸，三戰兩勝。</p>
+let S={track:0,level:1,n:2};
+const pm=v=>v<0?'−'+-v:'＋'+v;
+const ROWS=[['馬達',1,Core.ENG.map(e=>`起步 ${pm(e.lo)}<br>極速 ${pm(e.hi)}`)],['煞車（交換道、跳台）',2,Core.BRK.map(b=>`減 ${b.v} 格`)],['調校重點',3,Core.TUNE.map(t=>t.damp?`跳台落地後不用重新起步，下坡減 ${Core.DAMP[0]}（其他減 ${Core.DAMP[1]}）`:t.roll?'停在彎道、經過波浪後不用重新起步':t.lo?`起步 ${pm(t.lo)}（不超過極速）`:`極速 ${pm(t.hi)}`)]];
+// 六種共振圖案
+const SY=['','星星','閃電','火焰','翅膀','皇冠','櫻花'],IC=['',['#f0a800','M12 2l3 7 7 .6-5.400 4.700 1.700 7.200L12 17.600 5.700 21.500l1.700-7.200L2 9.600 9 9z'],['#7b3fb5','M14 1L4 14h6l-2 9 11-14h-7z'],['#e0481f','M12 1c1 5 7 7 7 14a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 3 3 3 1-3 0-7 1-10z'],['#1d8fb5','M2 5c8-3 17-1 20 4-2 1-4 1-6 1 2 0 3 1 4 1-2 2-5 2-7 2 1 0 2 1 3 1-6 4-13 0-14-9z'],['#b57a00','M2 6l5 5 5-8 5 8 5-5-2 14H4z'],['#e8609a','M12 12C8 8 9 3 12 2c3 1 4 6 0 10zm0 0c3-5 8-5 10-2 0 3-5 5-10 2zm0 0c5 1 7 6 5 9-3 1-6-4-5-9zm0 0c1 5-2 10-5 9-2-3 0-8 5-9zm0 0C7 14 2 13 2 10c2-3 7-3 10 2z']];
+const ic=y=>`<svg class="ic" viewBox="0 0 24 24" role="img" aria-label="${SY[y]}"><path d="${IC[y][1]}" fill="${IC[y][0]}" stroke="#16213a" stroke-width="1.200" stroke-linejoin="round"/></svg>`;
+const GT=['領先或同格時 ＋1','落後時 ＋2','同格時 ＋2'],GT5=['不是最後一名 ＋1','前面有車 ＋2','同格或差 1 格有車 ＋1'],GN=['逃走','追走','纏鬥'];
+const carText=c=>{const s=Core.spec(c);return`${c.map((v,i)=>N[i][v]).join('、')}<br>起步 ${pm(s.lo)}・極速 ${pm(s.hi)}・煞車 −${s.J}`};
+const WHERE={L:'交換道',get J(){return TRACKS[S.track].z?'上坡':'跳台'},D:'下坡'},who=p=>p?(S.n===2?'電腦':['','藍隊','綠隊','紫隊','橘隊'][p]):'你',all=()=>[...Array(S.n).keys()],RACES=3;
+function home(){app.innerHTML=`<h1>實軌四驅娘 <small style="font-size:16px">v8.3 試玩版</small></h1><p>看軌、改車，然後在場邊為她喊衝。飛太快會衝出跑道。</p>
+  <h2>幾台車比賽</h2><div class="seg">${[[2,'三戰兩勝'],[3,'三場積分'],[5,'三場積分']].map(([x,t])=>`<button class="btn ${x===S.n?'on':''}" data-n="${x}" aria-pressed="${x===S.n}">${x} 人<br><small style="font-weight:500">${t}</small></button>`).join('')}</div><p class="s" style="margin-top:6px">你一個人玩，其他車都由電腦開。</p>
   <h2>選賽道</h2><div class="tracks">${TRACKS.map((T,i)=>`<button class="tk" data-t="${i}" aria-pressed="${i===S.track}">${svgMap(T,1)}<b>${T.n}</b><span>${T.t.length} 片・${T.d}</span></button>`).join('')}</div>
-  <h2>電腦強度</h2><div class="seg">${['新手','普通','高手'].map((x,i)=>`<button class="btn ${i===S.level?'on':''}" data-l="${i}" aria-pressed="${i===S.level}">${x}</button>`).join('')}</div>${rules(1)}
+  <h2>電腦強度</h2><div class="seg">${['新手','普通','高手'].map((x,i)=>`<button class="btn ${i===S.level?'on':''}" data-l="${i}" aria-pressed="${i===S.level}">${x}</button>`).join('')}</div><div id="ru">${rules(1)}</div>
   <div class="bar"><div><button class="btn go" id="go">進入整備區</button></div></div>`;
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.track=+b.dataset.t;app.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.level=+b.dataset.l;app.querySelectorAll('[data-l]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
-  $('#go').onclick=()=>{S={track:S.track,level:S.level,speed:S.speed||1,c:[[1,1,1,0],null],prev:null,win:[0,0],race:1,mark:Math.random()<.5?0:1};draw2();build();scrollTo(0,0)}}
-const draw2=()=>{S.r=Core.shuffle(Core.NUM.slice()).slice(0,2);S.show=[false,false]};
+  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;app.querySelectorAll('[data-n]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});$('#ru').innerHTML=rules(1)});
+  $('#go').onclick=()=>{S={n:S.n,track:S.track,level:S.level,speed:S.speed||1,c:[[1,1,1,0]],prev:null,win:[0,0],pts:Array(S.n).fill(0),first:Array(S.n).fill(0),race:1,grid:Core.shuffle([...Array(S.n).keys()])};draw2();build();scrollTo(0,0)}}
+const draw2=()=>{S.r=Core.shuffle(Core.NUM.slice()).slice(0,S.n);S.show=all().map(()=>false)};
+const head2=t=>S.n===2?`第 ${S.race} 場${t}　你 ${S.win[0]}：${S.win[1]} 電腦`:`第 ${S.race}／${RACES} 場${t}　你 ${S.pts[0]} 分`;
 const rules=o=>`<details ${o?'open':''}><summary>規則</summary><ol>
-<li><b>翻幾走幾。</b>每回合共用翻 1 張牌。速度卡是 1～6 各 2 張，大家先算好自己走幾格，再輪流移動。平常最多走「極速」格，重新起步時最多走「起步」格。</li>
-<li><b>特殊速度卡：</b>有車的極速超過 6，這場就加入那個數字的卡 2 張，兩台車共用。只加那個數字：極速 7 就加 7。兩台極速一樣也只加 2 張。</li>
+<li><b>走幾格：</b>每回合共用翻 1 張速度卡（0、1、2）。你的格數＝速度卡＋馬達＋其他加成，最少走 1 格。平常加「極速」，重新起步時加「起步」。</li>
+<li><b>速度卡：</b>共 18 張，6 種圖案各有 0、1、2 一張。用完重洗。</li>
 <li><b>重新起步：</b>停在彎道、跳台落地、經過波浪後，車子慢下來了，下一回合要重新起步。</li>
-<li><b>輪流移動：</b>落後的先動。同格時，拿先手標記的先動，再把標記交給對手。</li>
-<li><b>跑法：</b>看翻牌前的位置，符合就多走幾格，可以超過上限。之後位置變了也不重算。</li>
+<li><b>輪流移動：</b>從最後面那一格開始動。每格有橫向的位子，先到的靠左、後到的往右排；同格時，最右邊的先動。</li>
+<li><b>跑法：</b>看翻牌前的位置，符合就多走幾格。之後位置變了也不重算。${S.n===2?'':'不用管是哪一台車：<br>逃走娘：不是最後一名，＋1（跟別人同格墊底不算最後）<br>追走娘：前面有任何一台車，＋2<br>纏鬥娘：同格或前後差 1 格內有車，＋1<br>已飛出的車不算。'}</li>
 <li><b>喊衝：</b>翻牌前決定，用 1 枚心意多走 1 格。每場 3 枚。</li>
-<li><b>人機一體：</b>喊衝又翻到自己的共振數字，改成多走 2 格，而且心意不消耗。</li>
-<li><b>交換道「限5」：</b>每條賽道都一樣。經過時煞車先減速，這回合的格數變成 格數 − 煞車力道，最少 1 格。減速後還大於 5 就飛出去；沒飛就只走到減速後的格數，走超過了就停在交換道上。</li>
-<li><b>跳台「降3」：</b>踩到就起飛，煞車先減速。跳的格數＝這回合的格數 − 煞車力道，最少 1 格。同回合先過交換道的話，用減速後的格數算。大於後方 3 片直線就飛出去。落地後回合結束。</li>
-<li><b>衝線：</b>先動的車衝線後，另一台也要走完這回合。只有一台衝線就由它獲勝；兩台都衝線，超過終點線比較多格的贏，一樣多時先動的贏。</li>
-<li><b>飛出跑道：</b>立刻輸，另一台不用再動。</li></ol></details>`;
+<li><b>人機一體：</b>喊衝又翻到自己的共振圖案，改成多走 2 格，而且心意不消耗。</li>
+<li><b>交換道「限4」：</b>每條賽道都一樣。經過時只檢查會不會飛出去：這回合的格數 − 煞車，大於 4 就飛出去。沒飛就照原本的格數走完，不會少走。</li>
+<li><b>跳台「降3」：</b>踩到就起飛，不管這回合還剩幾步，都再飛「這回合的格數 − 煞車」格，最少 1 格。大於後方 3 片直線就飛出跑道。落地後回合結束。</li>\n<li><b>踩點起飛：</b>最後一步剛好踩到跳台時，走的格數沒有浪費，再加上飛行距離，最能一口氣超車。</li>
+<li><b>二樓（立體交叉）：</b>上坡跟跳台完全一樣，起飛後落在二樓。下坡「落1」只看避震：這回合的格數 − 避震力（重視避震 4，其他 3），大於後方 1 片直線就飛出去，最少算 1 格。沒飛就照原本格數走完。灰色的彩虹彎當平地。上下層重疊的地方不算同格。</li>
+${S.n===2?`<li><b>衝線：</b>先動的車衝線後，另一台也要走完這回合。只有一台衝線就由它獲勝；兩台都衝線，超過終點線比較多格的贏，一樣多時先到的贏。</li>
+<li><b>飛出跑道：</b>立刻輸，另一台不用再動。</li>
+<li><b>賽制：</b>三戰兩勝。下一場起跑時，上一場的輸家排右邊、先動。</li>`:`<li><b>衝線：</b>有人衝線後，還沒動的車也要走完這回合，然後照位置排名次。同一格時，先到（靠左）的排前面。</li>
+<li><b>飛出跑道：</b>這場退賽，其他人繼續。只剩一台時，那台直接拿第一。</li>
+<li><b>積分：</b>固定跑 3 場。第一名 3 分、第二名 2 分、其他還在跑道上的 1 分、飛出 0 分。總分最高的獲勝；同分先比拿第一的次數，再比最後一場的名次。</li>
+<li><b>下一場：</b>起跑格照總分從左排到右，總分最低的在最右邊、最先動。同分時，這場名次較後面的排右邊。</li>`}</ol></details>`;
 // ---------- 整備 ----------
 function build(){const T=TRACKS[S.track];S.tests=3;let c=S.c[0].slice();const lock=S.prev;
   const draw=()=>{const used=lock?Core.diff(c,lock[0]):0,r=S.r[0],y=scrollY,sp=Core.spec(c);
-    app.innerHTML=`<div class="top"><span>第 ${S.race} 場整備　你 ${S.win[0]}：${S.win[1]} 電腦</span><button class="link" id="quit">回首頁</button></div>
-    <div class="two"><div class="stick">${svgMap(T,0)}<p class="s" style="margin-top:6px">${T.n}，共 ${T.t.length} 片。「限5」是交換道減速後最多 5 格，「降」是跳台後的直線片數。</p>
-    ${lock?`<div class="car"><b>電腦上一場的車</b><br>${carText(lock[1])}</div>`:''}</div>
-    <div><div class="res"><div class="num y">${r}</div><div><b>這一場的共振數字</b><p class="s">喊衝時剛好翻到 ${r}，就會人機一體。每場重新抽。</p></div></div>
-    <h2>四驅娘${lock?'（三場固定）':''}</h2><div class="gls">${[0,1,2].map(g=>`<button class="gl" data-k="0" data-v="${g}" aria-pressed="${c[0]===g}" ${lock&&c[0]!==g?'disabled':''}>${face(g,0)}<b>${N[0][g]}</b>${GT[g]}</button>`).join('')}</div>
+    app.innerHTML=`<div class="top"><span>${head2('整備')}</span><button class="link" id="quit">回首頁</button></div>
+    <div class="two"><div class="stick">${svgMap(T,0)}<p class="s" style="margin-top:6px">${T.n}，共 ${T.t.length} 片。「限4」是過交換道時，格數扣掉煞車後不能超過 4，「降」是${T.z?'上坡（跟跳台一樣）':'跳台'}後的直線片數。${T.z?'「落」是下坡後的直線片數，格數扣掉避震後不能超過它。灰色斜片是彩虹彎，當平地走。':''}</p>
+    ${!lock?'':S.n===2?`<div class="car"><b>電腦上一場的車</b><br>${carText(lock[1])}</div>`:`<details><summary>對手上一場的車</summary>${all().slice(1).map(p=>`<div class="car" style="border-left:5px solid ${TEAM[p]}"><b>${who(p)}</b><br>${carText(lock[p])}</div>`).join('')}</details>`}</div>
+    <div><div class="res"><div class="num y cd">${ic(r)}</div><div><b>這一場的共振圖案：${SY[r]}</b><p class="s">喊衝時剛好翻到${SY[r]}，就會人機一體。每場重新抽。</p></div></div>
+    <h2>四驅娘${lock?'（三場固定）':''}</h2><div class="gls">${[0,1,2].map(g=>`<button class="gl" data-k="0" data-v="${g}" aria-pressed="${c[0]===g}" ${lock&&c[0]!==g?'disabled':''}>${face(g,0)}<b>${N[0][g]}</b>${(S.n===2?GT:GT5)[g]}</button>`).join('')}</div>
     <h2>零件${lock?`　<span class="chg">已改 ${used}／2 張</span>`:''}</h2>
-    ${ROWS.map(([n,k,t])=>`<div class="row"><b>${n}</b>${lock&&lock[0][k]!==c[k]?' <span class="chg">已改</span>':''}<div class="ops ${k===3?'st3':''}">${t.map((x,v)=>`<button class="op" data-k="${k}" data-v="${v}" aria-pressed="${c[k]===v}"><b>${N[k][v]}</b>${x}${k===3&&v===2&&c[1]===0?'<br><span class="chg">這顆引擎用不到</span>':''}</button>`).join('')}</div></div>`).join('')}
-    <div class="car"><b>這台車：起步 ${sp.lo}・極速 ${sp.hi}・煞車 −${sp.J}</b>${sp.hi>6?`<br>這場會加入特殊速度卡 <b class="xc">${sp.hi}</b> 2 張。`:''}</div><div id="msg" role="status"></div>${rules()}</div></div>
+    ${ROWS.map(([n,k,t])=>`<div class="row"><b>${n}</b>${lock&&lock[0][k]!==c[k]?' <span class="chg">已改</span>':''}<div class="ops ${k===3?'st3':''}">${t.map((x,v)=>`<button class="op" data-k="${k}" data-v="${v}" aria-pressed="${c[k]===v}"><b>${N[k][v]}</b>${x}${Core.TUNE[v]&&k===3&&Core.TUNE[v].lo&&Core.ENG[c[1]].lo>=Core.ENG[c[1]].hi?'<br><span class="chg">這顆馬達用不到</span>':''}</button>`).join('')}</div></div>`).join('')}
+    <div class="car"><b>這台車：起步 ${pm(sp.lo)}・極速 ${pm(sp.hi)}・煞車 −${sp.J}</b><br>平常走 ${sp.hi}～${sp.hi+2} 格，重新起步走 ${Math.max(1,sp.lo)}～${sp.lo+2} 格</div><div id="msg" role="status"></div>${rules()}</div></div>
     <div class="bar"><div><button class="btn" id="test" ${S.tests?'':'disabled'}>試跑（剩 ${S.tests}）</button><button class="btn go" id="go">亮車出賽</button></div></div>`;
     scrollTo(0,y);
     app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,v=+b.dataset.v,d=c.slice();d[k]=v;if(lock&&Core.diff(d,lock[0])>2){say2('場間最多改 2 張。先把其中一張改回來。');return}c=d;S.c[0]=c;draw();app.querySelector(`[data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true})});
     $('#quit').onclick=quit;
     $('#test').onclick=()=>{S.tests--;const o=Core.solo(c,T);draw();say2((o.e==='FIN'?`第 ${o.T} 回合衝線。`:`第 ${o.T} 回合在${WHERE[o.w]}（第 ${o.at+1} 片）飛出跑道。`)+'<br><span style="font-weight:400">試跑不含跑法和喊衝。</span>')};
-    $('#go').onclick=()=>{$('#go').disabled=true;$('#go').textContent='電腦組車中…';setTimeout(()=>{S.c[0]=c;S.c[1]=Core.ai(T,S.r[1],S.level,lock&&lock[1],lock&&lock[0]);reveal()},30)}};
+    $('#go').onclick=()=>{$('#go').disabled=true;$('#go').textContent='電腦組車中…';setTimeout(()=>{S.c[0]=c;S.c=[c,...Core.ai(T,S.r,S.level,lock)];reveal()},30)}};
   const say2=t=>{$('#msg').innerHTML=`<div class="car"><b>${t}</b></div>`;$('#msg').scrollIntoView({block:'nearest'})};
   draw()}
 function modal(h,btns){dlg.innerHTML=h+btns.map((b,i)=>`<button class="btn ${i?'':'go'}" data-b="${i}">${b[0]}</button>`).join('');dlg.oncancel=e=>e.preventDefault();dlg.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{dlg.close();btns[+b.dataset.b][1]()});if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function quit(){modal('<h2>放棄這局？</h2><p>目前的比分不會保留。</p>',[['繼續玩',()=>{}],['回首頁',()=>{run++;home();scrollTo(0,0)}]])}
-const ln=p=>`<div class="car" style="border-left:5px solid ${TEAM[p]}"><b>${who(p)}</b>　共振 ${p===0||S.show[1]?S.r[p]:'蓋著'}<br>${carText(S.c[p])}</div>`;
-function reveal(){race();modal(`<h2>亮車</h2>${ln(0)}${ln(1)}${Core.nums(S.c).slice(6).map(v=>`<p>這場加入特殊速度卡 <b class="xc">${v}</b> 2 張，兩台車共用。</p>`).join('')}<p>先手標記在<b>${who(S.mark)}</b>手上，同格時先動。</p>`,[['放車',()=>{}]])}
+const ln=p=>`<div class="car" style="border-left:5px solid ${TEAM[p]}"><b>${who(p)}</b>　共振 ${p===0||S.show[p]?ic(S.r[p])+SY[S.r[p]]:'蓋著'}<br>${carText(S.c[p])}</div>`;
+function reveal(){race();modal(`<h2>亮車</h2>${all().map(ln).join('')}<p>起跑格從左到右：<b>${S.grid.map(who).join('、')}</b>。最右邊的先動。</p>`,[['放車',()=>{}]])}
 // ---------- 比賽 ----------
 let run=0;const calm=matchMedia('(prefers-reduced-motion:reduce)');
-function race(){const T=TRACKS[S.track],n=T.t.length,me=++run,sp=S.c.map(Core.spec),ns=Core.nums(S.c),brain=Core.car(S.c[1],T,[S.r[1]],ns);
-  let pos=[0,0],st=[false,false],why=['',''],tok=[Core.TOK,Core.TOK],deck=Core.deck(ns),turnNo=0,busy=false,over=false;
-  const wait=ms=>new Promise(r=>setTimeout(r,ms/S.speed));
-  app.innerHTML=`<div class="top"><span>第 ${S.race} 場　你 ${S.win[0]}：${S.win[1]} 電腦</span><button class="link" id="quit">回首頁</button></div>
-  <div class="two rc"><div>${svgMap(T,0)}</div><div>
-  <div id="say" role="status">要不要喊衝？決定後一起翻牌。</div>
-  <div class="pn">${[0,1].map(p=>`<div class="pl p${p}" style="--c:${TEAM[p]};order:${p*2}"><div class="h">${face(S.c[p][0],p)}<span>${who(p)}<small id="i${p}"></small></span></div><div class="now" id="n${p}"></div><div class="res1" id="s${p}"></div></div>`).join('')}<div class="mid" style="order:1"><div class="num b" id="flip">–</div><span id="tn">準備</span></div></div>
-  <div class="left" id="left"></div>
-  <details><summary>兩台車的改裝</summary><div id="cars"></div></details>${rules()}<details><summary>比賽紀錄</summary><ul id="log" style="list-style:none;padding:0"></ul></details></div></div>
+function race(){const T=TRACKS[S.track],n=T.t.length,me=++run,N=S.n,P=all(),two=N===2,sp=S.c.map(Core.spec),brain=S.c.map((c,p)=>p?Core.car(c,T):null);
+  let pos=P.map(()=>0),st=P.map(()=>false),why=P.map(()=>''),tok=P.map(()=>Core.TOK),alive=P.map(()=>true),crash=[],deck=Core.deck(),turnNo=0,busy=false,over=false,skip=false;
+  const pace=()=>S.speed*(N>3?1.6:N>2?1.25:1),live=()=>P.filter(p=>alive[p]);
+  const wait=ms=>skip?Promise.resolve():new Promise(r=>setTimeout(r,ms/pace()));
+  app.innerHTML=`<div class="top"><span>${head2('')}</span><button class="link" id="quit">回首頁</button></div>
+  <div class="two rc n${N}"><div>${svgMap(T,0)}</div><div>
+  ${two?`<div id="say" role="status">要不要喊衝？決定後一起翻牌。</div>
+  <div id="fore"></div><div class="pn">${P.map(p=>`<div class="pl p${p}" style="--c:${TEAM[p]};order:${p*2}"><div class="h">${face(S.c[p][0],p)}<span>${who(p)}<small id="i${p}"></small></span></div><div class="now" id="n${p}"></div><div class="res1" id="s${p}"></div></div>`).join('')}<div class="mid" style="order:1"><div class="num b" id="flip">–</div><span id="tn">準備</span></div></div>`
+  :`<div class="fl"><div class="mid"><div class="num b" id="flip">–</div><span id="tn">準備</span></div><div id="say" role="status">要不要喊衝？決定後一起翻牌。</div></div>
+  <div id="fore"></div><div class="rs">${all().map(p=>`<div class="rw" id="w${p}" style="--c:${TEAM[p]}">${face(S.c[p][0],p)}<div id="i${p}"></div><div class="rr" id="s${p}"></div></div>`).join('')}</div>`}
+  ${two?'':'<p class="s" style="font-size:12px;margin-top:3px">最上面是最前面的車，最下面的車先動。</p>'}<div class="left" id="left"></div>
+  <details><summary>${two?'兩台車的改裝':'所有車的改裝'}</summary><div id="cars"></div></details>${rules()}<details><summary>比賽紀錄</summary><ul id="log" style="list-style:none;padding:0"></ul></details></div></div>
   <div class="bar"><div id="act"></div></div><div id="cut"></div>`;scrollTo(0,0);$('#quit').onclick=quit;
-  const G=app.querySelector('.cars'),el=[0,1].map(p=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=carG(S.c[p][0],p);G.append(g);return g}),off=[-14,14];
-  const put=(p,s,z=1,spin=0,dx=0,dy=0,op=1)=>{const q=at(T,s,off[p]);el[p].setAttribute('transform',`translate(${q.x+dx} ${q.y+dy}) scale(${z})`);el[p].setAttribute('opacity',op);el[p].querySelector('.body').setAttribute('transform',`rotate(${q.a+spin})`);el[p].querySelector('.hd').setAttribute('transform',`rotate(${spin})`)};
-  const tag=(p,t,bg)=>{el[p].querySelector('.fx').innerHTML=t?`<g transform="translate(0 ${p?25:-25})"><rect x="${-t.length*7-4}" y="-9" width="${t.length*14+8}" height="18" rx="5" fill="${bg}" stroke="#16213a" stroke-width="1.5"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="${bg==='#ffcf24'?'#16213a':'#fff'}">${t}</text></g>`:''};
-  const anim=(ms,f)=>new Promise(res=>{const t0=performance.now(),d=ms/S.speed;const k=t=>{if(me!==run)return;const u=Math.min(1,Math.max(0,(t-t0)/d));f(u);u<1?requestAnimationFrame(k):res()};requestAnimationFrame(k)});
-  const say=t=>{$('#say').textContent=t},bonus=p=>Core.style(S.c[p][0],pos[p]-pos[1-p]);
-  const info=()=>{for(const p of[0,1]){const b=bonus(p);$('#i'+p).innerHTML=`${Math.min(pos[p],n)}／${n}${S.mark===p?'・先手':''}<br>共振 ${p===0||S.show[1]?S.r[p]:'？'}<br><span class="tok" aria-label="心意 ${tok[p]} 枚">${'♥'.repeat(tok[p])}${'♡'.repeat(Core.TOK-tok[p])}</span>`;
-      $('#n'+p).innerHTML=`${st[p]?`<span class="stl">起步</span> 最多 ${sp[p].lo} 格`:`最多 ${sp[p].hi} 格`}<br>${GN[S.c[p][0]]} ${b?'＋'+b:'未發動'}`}
-    $('#left').innerHTML=(ns.length>6?'牌庫 ':'牌庫剩下 ')+ns.map(v=>{const k=(deck.length?deck:[...ns,...ns]).filter(x=>x===v).length;return`<i class="${k?'':'z'} ${v===S.r[0]?'me':''} ${v>6?'xc':''}">${v}×${k}</i>`}).join('');$('#cars').innerHTML=ln(0)+ln(1)};
-  const act=()=>{if(over)return;$('#act').innerHTML=`<button class="btn ${S.speed>1?'on':''}" id="fast" aria-pressed="${S.speed>1}">2 倍速</button><button class="btn" style="flex:1" id="next" ${busy?'disabled':''}>不喊，翻牌</button><button class="btn go shout" id="shout" ${busy||!tok[0]?'disabled':''}>喊衝！</button>`;
-    $('#fast').onclick=()=>{S.speed=S.speed>1?1:2;act()};$('#next').onclick=()=>next(false);$('#shout').onclick=()=>next(true)};
-  async function cut(p){const c=$('#cut');c.style.setProperty('--c',TEAM[p]);c.innerHTML=`<div>${face(S.c[p][0],p)}<b>人機一體！<small>${who(p)}・共振 ${S.r[p]}・多走 2 格</small></b></div>`;c.style.display='block';
-    if(!calm.matches)c.firstChild.animate([{transform:'translateX(-60%)',opacity:0},{transform:'none',opacity:1,offset:.25},{transform:'translateX(3%)',opacity:1,offset:.8},{transform:'translateX(60%)',opacity:0}],{duration:1300/S.speed,easing:'ease-out'});await wait(1250);if(me===run)c.style.display='none'}
-  async function drive(p,o){let s=pos[p];for(const e of o.ev){if(e.t==='step'){const a=s,b=e.to;await anim(230,u=>put(p,a+.5+(b-a)*u));s=b;if(e.lane){tag(p,`剩${e.lane}格`,'#1b8496');$('#s'+p).innerHTML+=`<br>交換道減速：${o.sp}→${e.lane}`;await wait(450);if(me!==run)return}}
-      else{const a=s,b=e.co?s+e.k+.45:Math.min(s+e.d,n);tag(p,`跳${e.d}`,'#dc2a32');await anim(300+140*(b-a),u=>put(p,a+.5+(b-a)*u,1+.7*Math.sin(Math.PI*(e.co?u*.6:u))));tag(p,'');s=b}}
-    if(o.e==='CO'){const r=at(T,s+.5).a*Math.PI/180;tag(p,'');await anim(900,u=>put(p,s+.5,1.4+.5*Math.sin(Math.PI*u)-u*.5,720*u,Math.cos(r)*110*u,Math.sin(r)*110*u,1-u*.55))}}
-  async function next(shout){if(busy||over||me!==run)return;busy=true;if(!deck.length)deck=Core.deck(ns);
-    const q=[bonus(0),bonus(1)],sh=[shout&&tok[0]>0,Core.aiShout(brain,S.r[1],S.level,pos[1],st[1],tok[1],q[1],deck)];act();turnNo++;
-    $('#s0').innerHTML=$('#s1').innerHTML='';$('#flip').textContent='？';$('#flip').classList.remove('xf');$('#flip').classList.remove('y');$('#flip').classList.add('b');$('#tn').textContent=`第 ${turnNo} 回合`;
-    for(const p of[0,1])tag(p,sh[p]?'衝！':'','#ffcf24');say(sh[0]&&sh[1]?'兩邊都喊衝！':sh[0]?'你喊衝！電腦沒喊。':sh[1]?'電腦喊衝！你沒喊。':'兩邊都沒喊。');await wait(sh[0]||sh[1]?800:350);if(me!==run)return;
-    const f=deck.pop();$('#flip').textContent=f;$('#flip').classList.toggle('xf',f>6);$('#flip').classList.add('y');$('#flip').classList.remove('b');if(!calm.matches)$('#flip').animate([{transform:'rotateY(90deg)'},{transform:'none'}],{duration:220/S.speed});await wait(420);if(me!==run)return;
-    const plus=[0,0],hit=[0,1].map(p=>sh[p]&&f===S.r[p]);for(const p of[0,1])if(sh[p]){if(hit[p]){plus[p]=Core.HIT;S.show[p]=true}else{plus[p]=1;tok[p]--}}
-    for(const p of[0,1])if(hit[p]){await cut(p);if(me!==run)return}
-    const d0=pos[0]-pos[1];let a=d0<0?0:d0>0?1:S.mark;if(!d0)S.mark=1-S.mark;
-    const from=pos.slice(),o=[0,1].map(p=>Core.step(sp[p],T,pos[p],st[p],f,q[p]+plus[p])),lg=[];
-    for(const p of[0,1]){tag(p,'');const b=Math.min(o[p].cap,f);$('#s'+p).innerHTML=`<b>${o[p].sp} 格</b><br>${b<f?`翻 ${f}，最多 ${b}`:`翻 ${f}`}${q[p]?`、${GN[S.c[p][0]]}＋${q[p]}`:''}${plus[p]?`、${hit[p]?'一體':'喊衝'}＋${plus[p]}`:''}`}
-    const addLog=()=>{const L=document.createElement('li');L.textContent=`第 ${turnNo} 回合翻 ${f}：`+lg.join('；');$('#log').prepend(L)};
-    for(const p of[a,1-a]){say(`${p===a?(d0?`${who(p)}落後，先動`:`同格，${who(p)}有先手標記，先動`):`${who(p)}接著動`}：${o[p].sp} 格。`);G.append(el[p]);await wait(380);if(me!==run)return;await drive(p,o[p]);if(me!==run)return;
-      pos[p]=o[p].pos;st[p]=!!o[p].stall;why[p]=o[p].why;lg.push(`${who(p)}${sh[p]?(hit[p]?'（人機一體）':'（喊衝）'):''}${o[p].sp} 格${(z=>z?`（交換道減速到 ${z.lane}）`:'')(o[p].ev.find(e=>e.lane))}，第 ${from[p]+1} 片→${o[p].e==='FIN'?'終點':o[p].e==='CO'?WHERE[o[p].w]+'飛出':'第 '+(pos[p]+1)+' 片'}${o[p].e==='FIN'?'＋'+(o[p].pos-n):''}${st[p]?'，要重新起步':''}`);
-      if(p===a&&o[p].e==='FIN'){say(`${who(p)}衝線，超過 ${o[p].pos-n} 格！${who(1-p)}走完這回合。`);await wait(1000);if(me!==run)return;continue}
-      const af=p!==a&&o[a].e==='FIN';if(o[p].e||af){over=true;addLog();for(const w of[0,1])tag(w,'');$('#act').innerHTML='<button class="btn go" disabled>比賽結束</button>';
-        const both=af&&o[p].e==='FIN',win=af?(both&&o[p].pos>o[a].pos?p:a):o[p].e==='FIN'?p:1-p;
-        const y=both?`兩台都衝線！${who(a)}超過 ${o[a].pos-n} 格，${who(p)}超過 ${o[p].pos-n} 格，${o[p].pos===o[a].pos?`先動的${who(a)}獲勝。`:`${who(win)}衝得比較遠。`}`:af&&!o[p].e?`${who(a)}衝線，${who(p)}沒能追上。`:o[p].e==='FIN'?`${who(p)}衝線。`:`${who(p)}在${WHERE[o[p].w]}飛出跑道：${o[p].w==='L'?`${o[p].sp} 格減速到 ${o[p].d} 格，還是超過上限 ${o[p].lim}。`:`${(z=>z?z.lane:o[p].sp)(o[p].ev.find(e=>e.lane))} 格煞到剩 ${o[p].d} 格，直線只有 ${o[p].k} 片。`}`;say(y);await wait(1100);if(me!==run)return;return finish(win,y,turnNo)}
+  // 車多時縮小並錯開,同格也看得到每一台
+  const G=app.querySelector('.cars'),G0=app.querySelector('.cars0'),el=P.map(p=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=carG(S.c[p][0],p);G.append(g);return g});
+  // slot=格內第幾個到(決定順序),la=畫面上的橫向位子。靠左的車畫得稍微前面一點
+  const slot=P.map(p=>S.grid.indexOf(p)),la=slot.slice(),W=two?14:17,Z=two?1:N===3?.76:.6,off=l=>-W+2*W*l/(N-1),lon=l=>.2-.4*l/(N-1),cell=p=>Math.min(pos[p],n);
+  const put=(p,s,z=1,spin=0,dx=0,dy=0,op=1)=>{const c=Math.floor(s)%n,un=T.z&&!T.z[c]&&T.t[c]==='S'&&T.p.some((q,j)=>T.z[j]&&q[0]===T.p[c][0]&&q[1]===T.p[c][1]),g=!T.z||T.z[c]||z>1||un?G:G0;if(un)op*=.5;if(el[p].parentNode!==g)g.append(el[p]);const q=at(T,s+lon(la[p]),off(la[p]));el[p].setAttribute('transform',`translate(${q.x+dx} ${q.y+dy}) scale(${z*Z})`);el[p].setAttribute('opacity',op);el[p].querySelector('.body').setAttribute('transform',`rotate(${q.a+spin})`);el[p].querySelector('.hd').setAttribute('transform',`rotate(${spin})`)};
+  const tag=(p,t,bg)=>{el[p].querySelector('.fx').innerHTML=t?`<g transform="translate(0 ${two&&p?25:-25}) scale(${two?1:1.25})"><rect x="${-t.length*7-4}" y="-9" width="${t.length*14+8}" height="18" rx="5" fill="${bg}" stroke="#16213a" stroke-width="1.5"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="${bg==='#ffcf24'?'#16213a':'#fff'}">${t}</text></g>`:''};
+  const anim=(ms,f)=>skip?(f(1),Promise.resolve()):new Promise(res=>{const t0=performance.now(),d=ms/pace();const k=t=>{if(me!==run)return;const u=skip?1:Math.min(1,Math.max(0,(t-t0)/d));f(u);u<1?requestAnimationFrame(k):res()};requestAnimationFrame(k)});
+  const say=t=>{$('#say').textContent=t},bonus=p=>Core.styleN(S.c[p][0],pos,alive,p);
+  const hearts=p=>`<span class="tok" aria-label="心意 ${tok[p]} 枚">${'♥'.repeat(tok[p])}${'♡'.repeat(Core.TOK-tok[p])}</span>`,rs=p=>p===0||S.show[p]?ic(S.r[p]):'？';
+  const info=()=>{if(!two)[...Core.order(alive,pos,slot).reverse(),...crash.slice().reverse()].forEach((p,i)=>$('#w'+p).style.order=i);for(const p of P){if(!two){$('#w'+p).classList.toggle('out',!alive[p]);if(!alive[p]){$('#i'+p).innerHTML=`<b>${who(p)}</b> 飛出跑道，這場退賽`;continue}}
+      const b=over?0:bonus(p),lim=st[p]?`<span class="stl">起步</span> ${pm(sp[p].lo)}`:`極速 ${pm(sp[p].hi)}`;
+      if(two){$('#i'+p).innerHTML=`${Math.min(pos[p],n)}／${n}${!over&&Core.order(alive,pos,slot)[0]===p?'・先動':''}<br>共振 ${rs(p)}<br>${hearts(p)}`;$('#n'+p).innerHTML=`${lim}<br>${GN[S.c[p][0]]} ${b?'＋'+b:'未發動'}`}
+      else $('#i'+p).innerHTML=`<b>${who(p)}</b> 第${1+live().filter(x=>pos[x]>pos[p]).length}・${Math.min(pos[p],n)}／${n} ${hearts(p)} 共振${rs(p)}<br>${lim}・${b?`<span class="on2">${GN[S.c[p][0]]} ＋${b}</span>`:`${GN[S.c[p][0]]} 未發動`}`}
+    const lf=deck.length?deck:Core.CARDS,mine=lf.filter(x=>Core.SYM(x)===S.r[0]).map(Core.VAL).sort();$('#left').innerHTML=`牌庫 ${lf.length} 張 `+[0,1,2].map(v=>`<i>${v}×${lf.filter(x=>Core.VAL(x)===v).length}</i>`).join('')+`<i class="me">${ic(S.r[0])} ${mine.length?'剩 '+mine.join('、'):'翻完了'}</i>`;
+    // 三種牌各走幾格,紅底=最後一步剛好踩到跳台
+    const row=(x,n)=>`<div class="${x?'sh':''}">${n}${[0,1,2].map(v=>{const o=Core.step(sp[0],T,pos[0],st[0],v,bonus(0)+x);return`<b class="${o.hit?'pt':''}">${o.sp}${o.hit?'<small>踩點</small>':''}</b>`}).join('')}</div>`;
+    $('#fore').innerHTML=over||!alive[0]?'':row(0,'不喊')+(tok[0]?row(1,'喊衝'):'');$('#cars').innerHTML=all().map(ln).join('')};
+  const act=()=>{if(over||skip)return;const fast=`<button class="btn ${S.speed>1?'on':''}" id="fast" aria-pressed="${S.speed>1}">2 倍速</button>`;
+    if(!alive[0]){$('#act').innerHTML=`${fast}<button class="btn" style="flex:1" id="next" ${busy?'disabled':''}>翻牌</button><button class="btn go" id="skip">直接看結果</button>`;$('#skip').onclick=()=>{skip=true;$('#act').innerHTML='<button class="btn go" disabled>跑完剩下的回合…</button>';if(!busy)next(false)}}
+    else{$('#act').innerHTML=`${fast}<button class="btn" style="flex:1" id="next" ${busy?'disabled':''}>不喊，翻牌</button><button class="btn go shout" id="shout" ${busy||!tok[0]?'disabled':''}>喊衝！</button>`;$('#shout').onclick=()=>next(true)}
+    $('#fast').onclick=()=>{S.speed=S.speed>1?1:2;act()};$('#next').onclick=()=>next(false)};
+  async function cut(p,t,m){if(skip)return;const c=$('#cut');c.style.setProperty('--c',TEAM[p]);c.innerHTML=`<div>${face(S.c[p][0],p)}<b>${t||'人機一體！'}<small>${who(p)}・${t?m:`${SY[S.r[p]]}共振・多走 ${Core.HIT} 格`}</small></b></div>`;c.style.display='block';
+    if(!calm.matches)c.firstChild.animate([{transform:'translateX(-60%)',opacity:0},{transform:'none',opacity:1,offset:.25},{transform:'translateX(3%)',opacity:1,offset:.8},{transform:'translateX(60%)',opacity:0}],{duration:1300/S.speed,easing:'ease-out'});await new Promise(r=>setTimeout(r,1250/S.speed));if(me===run)c.style.display='none'}
+  async function drive(p,o){let s=pos[p];const l0=la[p],l1=o.e==='CO'?l0:live().filter(q=>q!==p&&cell(q)===Math.min(o.pos,n)).length,end=o.ev[o.ev.length-1],mv=(e,u)=>{if(e===end)la[p]=l0+(l1-l0)*u};for(const e of o.ev){if(e.t==='step'){const a=s,b=e.to;await anim(230,u=>{mv(e,u);put(p,a+.5+(b-a)*u)});s=b;if(e.lane){tag(p,'通過','#1b8496');$('#s'+p).innerHTML+=`<br>交換道 ${e.lane}≤${T.lim[e.to]} 通過`;await wait(350);if(me!==run)return;tag(p,'')}if(e.drop){tag(p,'通過','#1d5ccc');$('#s'+p).innerHTML+=`<br>下坡 ${e.drop}≤${e.k===Infinity?'直通終點':e.k} 通過`;await wait(350);if(me!==run)return;tag(p,'')}}
+      else{const a=s,b=e.co?s+e.k+.45:Math.min(s+e.d,n);if(e.hit){await cut(p,'踩點起飛！',`飛 ${e.d} 格，落地區 ${e.k===Infinity?'直通終點':e.k+' 片'}`);if(me!==run)return}tag(p,`跳${e.d}`,'#dc2a32');await anim(300+140*(b-a),u=>{mv(e,u);put(p,a+.5+(b-a)*u,1+.7*Math.sin(Math.PI*(e.co?u*.6:u)))});tag(p,'');s=b}}
+    if(o.e==='CO'){const r=at(T,s+.5).a*Math.PI/180;tag(p,'');await anim(900,u=>put(p,s+.5,1.4+.5*Math.sin(Math.PI*u)-u*.5,720*u,Math.cos(r)*110*u,Math.sin(r)*110*u,1-u*(two?.55:1)))}}
+  const lane=o=>o.ev.find(e=>e.lane),coText=(p,o)=>`${who(p)}在${WHERE[o.w]}飛出跑道：${o.w==='D'?`${o.sp} 格減掉避震是 ${o.d}，下坡後的直線只有 ${o.k} 片。`:o.w==='L'?`${o.sp} 格減掉煞車是 ${o.d}，超過上限 ${o.lim}。`:`${o.sp} 格減掉煞車，要飛 ${o.d} 格，落地區只有 ${o.k} 片。`}`;
+  async function next(shout){if(busy||over||me!==run)return;busy=true;if(!deck.length)deck=Core.deck();
+    const L=live(),q=P.map(p=>alive[p]?bonus(p):0),sh=P.map(p=>!alive[p]?false:p?Core.aiShout(brain[p],S.r[p],S.level,pos[p],st[p],tok[p],q[p],deck):shout&&tok[0]>0);act();turnNo++;
+    for(const p of P)$('#s'+p).innerHTML='';$('#flip').textContent='？';$('#flip').classList.remove('me2','cd','y');$('#flip').classList.add('b');$('#tn').textContent=`第 ${turnNo} 回合`;
+    for(const p of L)tag(p,sh[p]?'衝！':'','#ffcf24');const any=L.filter(p=>sh[p]);
+    say(two?(sh[0]&&sh[1]?'兩邊都喊衝！':sh[0]?'你喊衝！電腦沒喊。':sh[1]?'電腦喊衝！你沒喊。':'兩邊都沒喊。'):any.length?`${any.map(who).join('、')}喊衝！`:'沒有人喊衝。');await wait(any.length?800:350);if(me!==run)return;
+    const f=deck.pop(),v=Core.VAL(f),y=Core.SYM(f);$('#flip').innerHTML=`${v}${ic(y)}`;$('#flip').classList.add('cd');$('#flip').classList.add('y');$('#flip').classList.remove('b');if(!calm.matches&&!skip)$('#flip').animate([{transform:'rotateY(90deg)'},{transform:'none'}],{duration:220/S.speed});await wait(420);if(me!==run)return;
+    const plus=P.map(()=>0),hit=P.map(p=>sh[p]&&y===S.r[p]);for(const p of L)if(sh[p]){if(hit[p]){plus[p]=Core.HIT;S.show[p]=true}else{plus[p]=1;tok[p]--}}
+    for(const p of L)if(hit[p]){await cut(p);if(me!==run)return}
+    const ord=Core.order(alive,pos,slot),from=pos.slice(),tie=p=>L.filter(x=>from[x]===from[p]).length>1,o=P.map(p=>alive[p]?Core.step(sp[p],T,pos[p],st[p],v,q[p]+plus[p]):null),lg=[];
+    for(const p of L){tag(p,'');const u=st[p]?'起步':'極速';$('#s'+p).innerHTML=`<b>${o[p].sp} 格</b><br>${v}${two?'、'+u:''}${pm(o[p].add)}${q[p]?`${two?'、'+GN[S.c[p][0]]:' 跑法'}＋${q[p]}`:''}${plus[p]?`${two?'、':' '}${hit[p]?'一體':'喊衝'}＋${plus[p]}`:''}`}
+    const addLog=()=>{const l=document.createElement('li');l.textContent=`第 ${turnNo} 回合翻 ${v}（${SY[y]}）：`+lg.join('；');$('#log').prepend(l)};
+    let fin=0;const cos=[];
+    for(let i=0;i<ord.length;i++){const p=ord[i];
+      say(`${two?(i?`${who(p)}接著動`:tie(p)?`同格，${who(p)}在右邊，先動`:`${who(p)}落後，先動`):i?`${who(p)}接著動`:`${who(p)}${tie(p)?'在最後一格的最右邊':'最後面'}，先動`}：${o[p].sp} 格。`);
+      el[p].parentNode.append(el[p]);await wait(two?380:300);if(me!==run)return;await drive(p,o[p]);if(me!==run)return;
+      pos[p]=o[p].pos;st[p]=!!o[p].stall;why[p]=T.z&&o[p].why==='跳台落地'?'上坡落地':o[p].why;lg.push(`${who(p)}${sh[p]?(hit[p]?'（人機一體）':'（喊衝）'):''}${o[p].sp} 格${lane(o[p])?`（交換道 ${lane(o[p]).lane}，通過）`:''}${(e=>e?`（下坡 ${e.drop}，通過）`:'')(o[p].ev.find(e=>e.drop))}${o[p].hit?'（踩點）':''}，第 ${from[p]+1} 片→${o[p].e==='FIN'?'終點＋'+(o[p].pos-n):o[p].e==='CO'?WHERE[o[p].w]+'飛出':'第 '+(pos[p]+1)+' 片'}${st[p]?'，要重新起步':''}`);
+      if(o[p].e==='CO'){alive[p]=false;crash.push(p);cos.push(p);if(!two){say(coText(p,o[p]));$('#w'+p).classList.add('out');el[p].setAttribute('opacity',0);await wait(1100);if(me!==run)return}if(live().length===1)break}
+      else if(o[p].e==='FIN'){fin++;if(i<ord.length-1){say(`${who(p)}衝線，超過 ${o[p].pos-n} 格！${two?who(ord[1])+'走完':'其他車走完'}這回合。`);await wait(1000);if(me!==run)return}}
       await wait(150);if(me!==run)return}
     addLog();
-    for(const p of[0,1])tag(p,st[p]?'起步':'','#52617a');busy=false;info();act();const z=[0,1].filter(p=>st[p]).map(p=>`${who(p)}${why[p]}，下回合重新起步。`).join('');say(z||'要不要喊衝？決定後一起翻牌。')}
-  put(0,.5);put(1,.5);info();act()}
+    if(fin||live().length===1){over=true;for(const w of P)tag(w,'');const rk=Core.rank(ord,alive,pos,crash),w=rk[0];let y;$('#act').innerHTML='<button class="btn go" disabled>比賽結束</button>';
+      if(two){const[a,b]=ord,B=1-w;y=fin===2?`兩台都衝線！${who(a)}超過 ${pos[a]-n} 格，${who(b)}超過 ${pos[b]-n} 格，${pos[a]===pos[b]?`先到的${who(a)}獲勝。`:`${who(w)}衝得比較遠。`}`:cos.length?coText(B,o[B]):w===a?`${who(a)}衝線，${who(b)}沒能追上。`:`${who(w)}衝線。`}
+      else y=!fin?`其他車都飛出跑道，只剩${who(w)}，直接拿第一。`:fin===1?`只有${who(w)}衝線，拿下第一。`:`${fin} 台衝線！${pos[rk[1]]===pos[w]?`${who(w)}和${who(rk[1])}一樣遠，先到的${who(w)}第一。`:`${who(w)}超過 ${pos[w]-n} 格，衝得最遠。`}`;
+      say(y);info();await wait(1100);if(me!==run)return;return two?finish(w,y,turnNo):finishN(rk,alive.slice(),y,turnNo)}
+    ord.filter(p=>alive[p]).forEach((p,i)=>slot[p]=i);
+    // 空出來的位子往左補
+    {const a=la.slice(),b=la.slice();for(const p of live())b[p]=live().filter(x=>pos[x]===pos[p]&&slot[x]<slot[p]).length;if(live().some(p=>a[p]!==b[p]))await anim(220,u=>{for(const p of live()){la[p]=a[p]+(b[p]-a[p])*u;put(p,pos[p]+.5)}});if(me!==run)return}
+    if(two)for(const p of P)tag(p,st[p]?'起步':'','#52617a');busy=false;info();act();
+    if(skip)return next(false);
+    if(two)say(P.filter(p=>st[p]).map(p=>`${who(p)}${why[p]}，下回合重新起步。`).join('')||'要不要喊衝？決定後一起翻牌。');
+    else say(!alive[0]?'你這場退賽了，可以繼續看，或直接看結果。':(cos.length?`${cos.map(who).join('、')}退賽。`:'')+(st[0]?`你${why[0]}，下回合重新起步。`:'')+'要不要喊衝？')}
+  for(const p of P)put(p,.5);info();act()}
 function finish(w,y,t){const sc=()=>`<p style="font-size:22px;font-weight:900">你 ${S.win[0]}：${S.win[1]} 電腦</p>`;
   S.win[w]++;if(S.win[w]===2){S.show=[true,true];modal(`<h2>${w?'電腦拿下這局':'你贏了！'}</h2>${sc()}<p>第 ${t} 回合：${y}</p>${ln(0)}${ln(1)}`,[['同一條賽道再來一局',()=>{home();$('#go').click()}],['回首頁',()=>{home();scrollTo(0,0)}]])}
-  else modal(`<h2>${w?'這場輸了':'這場贏了'}</h2>${sc()}<p>第 ${t} 回合：${y}</p><p class="s">下一場會重新抽共振，雙方最多可以改 2 張零件。</p>`,[['去改車',()=>{S.prev=[S.c[0].slice(),S.c[1].slice()];S.race++;S.mark=1-w;draw2();build();scrollTo(0,0)}]])}
+  else modal(`<h2>${w?'這場輸了':'這場贏了'}</h2>${sc()}<p>第 ${t} 回合：${y}</p><p class="s">下一場會重新抽共振，雙方最多可以改 2 張零件。</p>`,[['去改車',()=>{S.prev=S.c.map(c=>c.slice());S.race++;S.grid=[w,1-w];draw2();build();scrollTo(0,0)}]])}
+// 多人:rk=這場名次(完整排序)
+function finishN(rk,alive,y,t){const g=Core.pts(rk,alive);g.forEach((v,p)=>S.pts[p]+=v);S.first[rk[0]]++;S.last=rk;const at=p=>rk.indexOf(p);
+  const tot=all().sort((a,b)=>S.pts[b]-S.pts[a]||S.first[b]-S.first[a]||at(a)-at(b)),end=S.race===RACES;
+  const row=(p,i,l,m)=>`<div class="rk ${p?'':'me'}" style="--c:${TEAM[p]}"><b>${i+1}</b><span><b>${who(p)}</b></span><span>${l}</span><b>${m}</b></div>`;
+  const race=rk.map((p,i)=>row(p,i,alive[p]?'':'飛出',`＋${g[p]}`)).join(''),total=tot.map((p,i)=>row(p,i,`第一 ${S.first[p]} 次`,`${S.pts[p]} 分`)).join('');
+  if(end){S.show=all().map(()=>true);const w=tot[0],b=tot[1],same=S.pts[w]===S.pts[b]?`<p class="s">${who(w)}和${who(b)}同分，${S.first[w]!==S.first[b]?'比拿第一的次數':'比最後一場的名次'}。</p>`:'';
+    modal(`<h2>${w?`${who(w)}總冠軍`:'你是總冠軍！'}</h2><p>你總排名第 ${tot.indexOf(0)+1}。</p>${total}${same}<details><summary>第 ${S.race} 場名次</summary><p>第 ${t} 回合：${y}</p>${race}</details><details><summary>所有車的改裝</summary>${all().map(ln).join('')}</details>`,[['同一條賽道再來一局',()=>{home();$('#go').click()}],['回首頁',()=>{home();scrollTo(0,0)}]])}
+  else modal(`<h2>${at(0)===0?'這場你第一！':alive[0]?`這場你第 ${at(0)+1}`:'這場你飛出跑道'}</h2><p>第 ${t} 回合：${y}</p>${race}<h2 style="font-size:18px;margin-top:14px">目前總分</h2>${total}<p class="s">下一場重新抽共振，每人最多可以改 2 張零件。</p>`,[['去改車',()=>{S.prev=S.c.map(c=>c.slice());S.grid=all().sort((a,b)=>S.pts[b]-S.pts[a]||at(a)-at(b));S.race++;draw2();build();scrollTo(0,0)}]])}
 home();
 </script></body></html>
