@@ -110,7 +110,7 @@ const count=(left,r)=>{const c=[0,0,0,0,0,0];for(const f of left)c[VAL(f)*2+(SYM
 function shuffle(a,R=Math.random){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const CARDS=[...Array(18).keys()],deck=R=>shuffle(CARDS.slice(),R),diff=(a,b)=>a.reduce((s,v,i)=>s+(v!==b[i]?1:0),0);
 // 一場比賽(電腦組車用),人數=F.length。回傳各車得分:2 人=勝負 1/0,多人=積分
-function sim(F,r,dk,slot0){const N=F.length,two=N===2,slot=slot0.slice(),ring=F.map((_,i)=>i),al=F.map(()=>true),p=F.map(()=>0),k=F.map(()=>TOK),cr=[],sq=[],e=[];let left=N,C;
+function sim(F,r,dk,slot0){const N=F.length,two=N===2,slot=slot0.slice(),ring=F.map((_,i)=>i),al=F.map(()=>true),p=F.map(()=>1),k=F.map(()=>TOK),cr=[],sq=[],e=[];let left=N,C;
   for(let i=0;i<dk.length;i++){if(i%18===0)C=r.map(x=>count(CARDS,x));const f=dk[i],v=VAL(f),y=SYM(f);for(const w of ring)sq[w]=p[w]>>1;
     for(const w of ring)if(al[w]){const q=styleN(F[w].g,sq,al,w);e[w]=q;if(k[w]&&want(F[w].D,p[w],k[w],q,C[w])){if(y===r[w])e[w]+=HIT;else{e[w]++;k[w]--}}C[w][v*2+(y===r[w]?1:0)]--}
     const o=order(al,sq,slot);let fin=false;for(const w of o){const x=F[w].o[(p[w]*3+v)*NB+e[w]];if(x<0){al[w]=false;cr.push(w);if(--left===1)break}else if(x>50000){fin=true;sq[w]=x}else{p[w]=x;sq[w]=x>>1}}
@@ -127,7 +127,7 @@ function ai(T,rs,level,prev,R=Math.random){const N=rs.length,K=N===2?110:80,mem=
     const rk=best(prev?near(prev[p]):CFG,B),n=rk.length,[lo,hi]=level===2?[0,Math.min(4,n)]:level===1?[Math.floor(n*.04),Math.ceil(n*.2)]:[Math.floor(n*.25),Math.ceil(n*.6)];return rk[lo+Math.floor(R()*(hi-lo))].slice()})}
 // 高手會算剩下的牌,普通只看平均,新手亂喊
 function aiShout(C,r,level,pos,stall,k,q,left,R=Math.random){if(!k)return false;if(level===0)return R()<.3;return want(C.D,pos*2+(stall?1:0),k,q,count(level===2&&left.length?left:CARDS,r))}
-function solo(c,T){let p=0,z=false,s=spec(c),d=[];for(let t=1;t<99;t++){if(!d.length)d=deck();const o=step(s,T,p,z,VAL(d.pop()),0);if(o.e)return{e:o.e,T:t,w:o.w,at:o.pos};p=o.pos;z=o.stall}}
+function solo(c,T){let p=0,z=true,s=spec(c),d=[];for(let t=1;t<99;t++){if(!d.length)d=deck();const o=step(s,T,p,z,VAL(d.pop()),0);if(o.e)return{e:o.e,T:t,w:o.w,at:o.pos};p=o.pos;z=o.stall}}
 return{GIRL,ENG,BRK,TUNE,DAMP,NUM,NAMES,SIZE,CFG,CARDS,HIT,TOK,VAL,SYM,spec,cells,style,styleN,order,rank,pts,land,step,car,sim,shuffle,deck,diff,ai,aiShout,solo}})();
 
 const TRACKS=[{"n": "標準環", "d": "落地區 3、4 片", "t": "SSSCSSSSJSSSCSSCSSSCCSSCCJSSSSCWSSCLCS", "p": [[2, 0], [3, 0], [4, 0], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [5, 7], [5, 8], [5, 9], [4, 9], [3, 9], [2, 9], [2, 8], [2, 7], [2, 6], [2, 5], [3, 5], [3, 6], [3, 7], [3, 8], [4, 8], [4, 7], [4, 6], [4, 5], [4, 4], [4, 3], [4, 2], [3, 2], [2, 2], [1, 2], [0, 2], [0, 1], [0, 0], [1, 0]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0]}, {"n": "彎道環", "d": "落地區 4、2 片，彎道多", "t": "SSSCSSCSSSCWCCSSLCSSCCSSCSJSSSSCSSJSSCCS", "p": [[2, 1], [3, 1], [4, 1], [5, 1], [5, 2], [5, 3], [5, 4], [4, 4], [3, 4], [2, 4], [1, 4], [1, 3], [1, 2], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 6], [2, 6], [3, 6], [3, 7], [4, 7], [5, 7], [6, 7], [6, 6], [6, 5], [6, 4], [6, 3], [6, 2], [6, 1], [6, 0], [5, 0], [4, 0], [3, 0], [2, 0], [1, 0], [0, 0], [0, 1], [1, 1]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"n": "高速環", "d": "落地區 2、5 片，直線多", "t": "SSSSCSSCSSCSCSSCSSSCSJSSLCSSJSSSSSCS", "p": [[2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [6, 1], [6, 2], [6, 3], [5, 3], [4, 3], [3, 3], [3, 4], [3, 5], [4, 5], [5, 5], [6, 5], [6, 6], [6, 7], [6, 8], [6, 9], [5, 9], [4, 9], [3, 9], [2, 9], [1, 9], [0, 9], [0, 8], [0, 7], [0, 6], [0, 5], [0, 4], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"n": "大跳台", "d": "落地區 4、5 片，可以放膽跳", "t": "SSSSCSCSSSSSSWSCLSCCSCSSJSSSSCSCJSSSSSCCSS", "p": [[3, 4], [3, 3], [3, 2], [3, 1], [3, 0], [4, 0], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [5, 7], [5, 8], [5, 9], [4, 9], [3, 9], [2, 9], [2, 8], [1, 8], [0, 8], [0, 7], [0, 6], [0, 5], [0, 4], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [3, 7], [3, 6], [3, 5]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"n": "連續跳台", "d": "落地區 4、3、2 片，越來越短", "t": "SSSCSWCSCSSCCJSSSSCSSSJSSSCLSSCJSSCCSSSCCS", "p": [[6, 6], [6, 5], [6, 4], [6, 3], [5, 3], [4, 3], [3, 3], [3, 2], [3, 1], [4, 1], [5, 1], [6, 1], [6, 0], [5, 0], [4, 0], [3, 0], [2, 0], [1, 0], [0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [4, 7], [4, 6], [4, 5], [4, 4], [5, 4], [5, 5], [5, 6], [5, 7], [5, 8], [6, 8], [6, 7]], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"n": "立體交叉", "d": "落地區 5 片，下坡後 1 片就進彎", "t": "SSCCSSJSSSSSCSCSDSCRCCRCCCRCSCRCCCRCCRCCSCSCSSSSCSSSSL", "p": [[2, 1], [1, 1], [0, 1], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [9, 1], [9, 2], [8, 2], [7, 2], [6, 2], [5, 2], [5, 3], [5, 4], [4, 4], [4, 3], [4, 2], [3, 2], [3, 3], [2, 3], [1, 3], [1, 4], [1, 5], [2, 5], [3, 5], [3, 4], [4, 4], [4, 5], [4, 6], [5, 6], [5, 5], [5, 4], [6, 4], [6, 5], [6, 6], [7, 6], [8, 6], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [7, 1], [6, 1], [5, 1], [4, 1], [3, 1]], "z": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "lim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4]}];
@@ -186,7 +186,7 @@ const ic=y=>`<svg class="ic" viewBox="0 0 24 24" role="img" aria-label="${SY[y]}
 const GT=['領先或同格時 ＋1','落後時 ＋2','同格或差 1 格時 ＋1'],GT5=['不是最後一名 ＋1','前面有車 ＋2','同格或差 1 格有車 ＋1'],GN=['逃走','追走','纏鬥'];
 const carText=c=>{const s=Core.spec(c);return`${c.map((v,i)=>N[i][v]).join('、')}<br>起步 ${pm(s.lo)}・極速 ${pm(s.hi)}・煞車 −${s.J}`};
 const WHERE={L:'交換道',get J(){return TRACKS[S.track].z?'上坡':'跳台'},D:'下坡'},who=p=>p?(S.n===2?'電腦':['','藍隊','綠隊','紫隊','橘隊'][p]):'你',all=()=>[...Array(S.n).keys()],RACES=3;
-function home(){app.innerHTML=`<h1>實軌四驅娘 <small style="font-size:16px">v8.4 試玩版</small></h1><p>看軌、改車，然後在場邊為她喊衝。飛太快會衝出跑道。</p>
+function home(){app.innerHTML=`<h1>實軌四驅娘 <small style="font-size:16px">v8.5 試玩版</small></h1><p>看軌、改車，然後在場邊為她喊衝。飛太快會衝出跑道。</p>
   <h2>幾台車比賽</h2><div class="seg">${[[2,'三戰兩勝'],[3,'三場積分'],[5,'三場積分']].map(([x,t])=>`<button class="btn ${x===S.n?'on':''}" data-n="${x}" aria-pressed="${x===S.n}">${x} 人<br><small style="font-weight:500">${t}</small></button>`).join('')}</div><p class="s" style="margin-top:6px">你一個人玩，其他車都由電腦開。</p>
   <h2>選賽道</h2><div class="tracks">${TRACKS.map((T,i)=>`<button class="tk" data-t="${i}" aria-pressed="${i===S.track}">${svgMap(T,1)}<b>${T.n}</b><span>${T.t.length} 片・${T.d}</span></button>`).join('')}</div>
   <h2>電腦強度</h2><div class="seg">${['新手','普通','高手'].map((x,i)=>`<button class="btn ${i===S.level?'on':''}" data-l="${i}" aria-pressed="${i===S.level}">${x}</button>`).join('')}</div><div id="ru">${rules(1)}</div>
@@ -198,7 +198,7 @@ function home(){app.innerHTML=`<h1>實軌四驅娘 <small style="font-size:16px"
 const draw2=()=>{S.r=Core.shuffle(Core.NUM.slice()).slice(0,S.n);S.show=all().map(()=>false)};
 const head2=t=>S.n===2?`第 ${S.race} 場${t}　你 ${S.win[0]}：${S.win[1]} 電腦`:`第 ${S.race}／${RACES} 場${t}　你 ${S.pts[0]} 分`;
 const rules=o=>`<details ${o?'open':''}><summary>規則</summary><ol>
-<li><b>走幾格：</b>每回合共用翻 1 張速度卡（0、1、2）。你的格數＝速度卡＋馬達＋其他加成，最少走 1 格。平常加「極速」，重新起步時加「起步」。</li>
+<li><b>走幾格：</b>每回合共用翻 1 張速度卡（0、1、2）。你的格數＝速度卡＋馬達＋其他加成，最少走 1 格。平常加「極速」；第 1 回合和重新起步時，改加「起步」。</li>
 <li><b>速度卡：</b>共 18 張，6 種圖案各有 0、1、2 一張。用完重洗。</li>
 <li><b>重新起步：</b>停在彎道、跳台落地、經過波浪後，車子慢下來了，下一回合要重新起步。</li>
 <li><b>輪流移動：</b>從最後面那一格開始動。每格有橫向的位子，先到的靠左、後到的往右排；同格時，最右邊的先動。</li>
@@ -240,7 +240,7 @@ function reveal(){race();modal(`<h2>亮車</h2>${all().map(ln).join('')}<p>起�
 // ---------- 比賽 ----------
 let run=0;const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function race(){const T=TRACKS[S.track],n=T.t.length,me=++run,N=S.n,P=all(),two=N===2,sp=S.c.map(Core.spec),brain=S.c.map((c,p)=>p?Core.car(c,T):null);
-  let pos=P.map(()=>0),st=P.map(()=>false),why=P.map(()=>''),tok=P.map(()=>Core.TOK),alive=P.map(()=>true),crash=[],deck=Core.deck(),turnNo=0,busy=false,over=false,skip=false;
+  let pos=P.map(()=>0),st=P.map(()=>true),why=P.map(()=>''),tok=P.map(()=>Core.TOK),alive=P.map(()=>true),crash=[],deck=Core.deck(),turnNo=0,busy=false,over=false,skip=false;
   const pace=()=>S.speed*(N>3?1.6:N>2?1.25:1),live=()=>P.filter(p=>alive[p]);
   const wait=ms=>skip?Promise.resolve():new Promise(r=>setTimeout(r,ms/pace()));
   app.innerHTML=`<div class="top"><span>${head2('')}</span><button class="link" id="quit">回首頁</button></div>
@@ -310,7 +310,7 @@ function race(){const T=TRACKS[S.track],n=T.t.length,me=++run,N=S.n,P=all(),two=
     if(skip)return next(false);
     if(two)say(P.filter(p=>st[p]).map(p=>`${who(p)}${why[p]}，下回合重新起步。`).join('')||'要不要喊衝？決定後一起翻牌。');
     else say(!alive[0]?'你這場退賽了，可以繼續看，或直接看結果。':(cos.length?`${cos.map(who).join('、')}退賽。`:'')+(st[0]?`你${why[0]}，下回合重新起步。`:'')+'要不要喊衝？')}
-  for(const p of P)put(p,.5);info();act()}
+  for(const p of P){put(p,.5);if(two)tag(p,'起步','#52617a')}info();act()}
 function finish(w,y,t){const sc=()=>`<p style="font-size:22px;font-weight:900">你 ${S.win[0]}：${S.win[1]} 電腦</p>`;
   S.win[w]++;if(S.win[w]===2){S.show=[true,true];modal(`<h2>${w?'電腦拿下這局':'你贏了！'}</h2>${sc()}<p>第 ${t} 回合：${y}</p>${ln(0)}${ln(1)}`,[['同一條賽道再來一局',()=>{home();$('#go').click()}],['回首頁',()=>{home();scrollTo(0,0)}]])}
   else modal(`<h2>${w?'這場輸了':'這場贏了'}</h2>${sc()}<p>第 ${t} 回合：${y}</p><p class="s">下一場會重新抽共振，雙方最多可以改 2 張零件。</p>`,[['去改車',()=>{S.prev=S.c.map(c=>c.slice());S.race++;S.grid=[w,1-w];draw2();build();scrollTo(0,0)}]])}
